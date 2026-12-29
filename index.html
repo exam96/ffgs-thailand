@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบติดตามพื้นที่เสี่ยงภัยน้ำท่วมฉับพลัน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Inter (Netlify style stand-in) + IBM Plex Sans Thai for Thai text + JetBrains Mono for numbers/labels -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<!-- Material Symbols (Outlined): only the icons this page uses -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0&icon_names=arrow_back,arrow_forward,chevron_left,chevron_right,close,download,flood,humidity_percentage,info,landslide,rainy,schedule,search,speed,water_drop,waves,zoom_in&display=block" rel="stylesheet">
+
+<style>
+/* =========================================================
+   MOCKUP v2 · "Netlify" style (designway.md/styles/netlify)
+   New landing page layout: hero + latest-situation card, key numbers,
+   product cards, "how it works" flow, risk levels, download band.
+   ========================================================= */
+:root {
+  --bg: #f7f6f4; --surface: #ffffff; --text: #131619; --muted: #56534c; --caption: #736f67;
+  --border: #e7e5e0; --hover: #f0eeea; --press: #dad8d2;
+  --action: #01d4e5; --action-hover: #60deec; --tint: #eceaff; --banner: #ffbc8a;
+  --shadow: 0 10px 20px -5px rgba(19,22,25,.06);
+  --shadow-lift: 0 16px 30px -10px rgba(19,22,25,.16);
+
+  --risk-red: #d94841; --risk-orange: #ed922f; --risk-yellow: #f1cf4a;
+
+  --sans: 'Inter', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', Menlo, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.5; }
+a { color: var(--text); cursor: pointer; }
+button { font-family: var(--sans); }
+
+.ms {
+  font-family: 'Material Symbols Outlined'; font-weight: 300; font-style: normal; font-size: 20px; line-height: 1;
+  letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; display: inline-block;
+  font-feature-settings: 'liga'; font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+  width: 1em; overflow: hidden; vertical-align: -.2em; flex-shrink: 0;
+}
+
+/* category colours: soft pastel pairs (icons sit on these gradients) */
+.h-navy   { --g1: #cfe3ff; --g2: #8fd3ff; }
+.h-claret { --g1: #ffd6e7; --g2: #ffb3c7; }
+.h-rust   { --g1: #ffe9cf; --g2: #ffbc8a; }
+.h-green  { --g1: #e4f8b8; --g2: #9ef0d9; }
+.h-violet { --g1: #eceaff; --g2: #c9c2ff; }
+.h-ochre  { --g1: #d9fbff; --g2: #7fe9f2; }
+.h-aqua   { --g1: #d6fff4; --g2: #7ff0d0; }
+
+.badge-code {
+  display: inline-block; font-family: var(--mono); font-size: .7rem; font-weight: 500; letter-spacing: .06em; line-height: 1.4;
+  border: 1px solid var(--text); border-radius: 360px; padding: 1px 8px; vertical-align: middle; white-space: nowrap;
+}
+.eyebrow { font-family: var(--mono); font-size: .74rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--caption); }
+
+.block-container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 16px 20px 40px; }
+
+/* ================= NAV ================= */
+.topnav { background: rgba(247,246,244,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+.topnav-inner { max-width: 1280px; margin: 0 auto; padding: 8px 20px; display: flex; align-items: center; gap: 18px; min-height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; cursor: pointer; line-height: 1.15; white-space: nowrap; }
+.brand-mark { font-size: 20px; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(120deg, #bbee3c, #10ddc4); color: var(--text); }
+.brand b { display: block; font-weight: 600; font-size: 1rem; letter-spacing: -.02em; }
+.brand small { display: block; font-size: .7rem; color: var(--muted); }
+.nav-links { display: flex; flex-wrap: wrap; gap: 2px; flex: 1; }
+.nav-links a, .nav-cta {
+  color: var(--text); text-decoration: none; font-size: .86rem; font-weight: 500;
+  padding: 7px 12px; border-radius: 360px; white-space: nowrap; transition: background .2s;
+}
+.nav-links a:hover { background: var(--hover); }
+.nav-links a.active { background: var(--tint); }
+.nav-cta { display: inline-flex; align-items: center; gap: 6px; background: var(--action); border: 2px solid var(--action); padding: 6px 14px; }
+.nav-cta:hover { background: var(--action-hover); border-color: var(--action-hover); }
+.nav-cta.active { outline: 2px solid var(--text); outline-offset: 2px; }
+/* area search */
+.nav-search { width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.nav-search .ms { font-size: 22px; }
+.nav-search:hover, .nav-search[aria-expanded="true"] { background: var(--tint); }
+.nav-search:focus-visible, .search-close:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.search-panel { border-top: 1px solid var(--border); background: var(--bg); max-height: calc(100vh - 80px); overflow-y: auto; }
+.search-inner { max-width: 1280px; margin: 0 auto; padding: 14px 20px 18px; }
+.search-box { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 2px solid var(--text); border-radius: 360px; padding: 0 6px 0 16px; }
+.search-box input { flex: 1; min-width: 0; border: 0; height: 48px; background: transparent; font-size: 16px; padding: 0; outline: none; }
+.search-box input::-webkit-search-cancel-button { display: none; }
+.search-close { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; border: 0; background: transparent; cursor: pointer; color: var(--muted); }
+.search-close:hover { background: var(--hover); }
+.search-results { margin-top: 14px; display: grid; gap: 14px; }
+.sr-group h4 { display: flex; align-items: center; gap: 8px; font-size: .82rem; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+.sr-list { display: grid; gap: 6px; }
+.sr-item { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; font: inherit; color: var(--text); cursor: pointer; min-height: 48px; }
+.sr-item:hover { border-color: var(--text); }
+.sr-item:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.sr-name { font-weight: 600; margin-right: auto; }
+.sr-name small { display: block; font-weight: 400; font-size: .8rem; color: var(--caption); }
+.sr-levels { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: .76rem; color: var(--caption); }
+.sr-levels span.h { margin-left: 4px; }
+.sr-hint { font-size: .86rem; color: var(--muted); }
+.sr-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.sr-chip { border: 1px solid var(--text); background: transparent; border-radius: 360px; padding: 6px 14px; font: 500 .84rem var(--sans); cursor: pointer; min-height: 36px; }
+.sr-chip:hover { background: var(--press); }
+.wl-place { display: block; font-size: .78rem; font-weight: 400; color: var(--caption); }
+.wl-card.flash { outline: 3px solid var(--action); outline-offset: 2px; transition: outline-color 1.5s; }
+/* language switch */
+.lang-switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 360px; background: var(--hover); flex-shrink: 0; }
+.lang-switch button { min-width: 44px; height: 32px; border: 0; border-radius: 360px; background: transparent; color: var(--muted); font: 600 .8rem var(--sans); cursor: pointer; padding: 0 10px; }
+.lang-switch button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(19,22,25,.08); }
+.lang-switch button:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+/* phones: the download button keeps only its icon so the header stays one row */
+@media (max-width: 600px) {
+  .nav-cta { padding: 6px 10px; min-width: 44px; min-height: 40px; justify-content: center; }
+  .nav-cta .cta-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* English mode: the English subtitles under Thai titles would repeat the title */
+html[lang="en"] .module-eng { display: none; }
+
+/* ================= PAGES ================= */
+.page { display: none; animation: fadeIn .3s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .page { animation: none; } * { transition: none !important; } }
+
+/* ================= HERO ================= */
+.hero {
+  position: relative; overflow: hidden; border-radius: 30px; padding: 56px 48px; margin: 8px 0 20px;
+  background: linear-gradient(120deg, #ffd6e7 0%, #cfe3ff 52%, #fff1b8 100%);
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr); gap: 40px; align-items: center;
+}
+.hero::before, .hero::after { content: ''; position: absolute; border-radius: 40px; pointer-events: none; }
+.hero::after  { right: -90px; bottom: -120px; width: 360px; height: 360px; transform: rotate(18deg); background: linear-gradient(135deg, #01d4e5, #3466e0); opacity: .55; }
+.hero::before { left: 44%; top: -80px; width: 170px; height: 170px; transform: rotate(-14deg); background: linear-gradient(135deg, #bbee3c, #10ddc4); opacity: .5; }
+.hero > * { position: relative; z-index: 1; }
+.hero .eyebrow { color: var(--text); }
+.hero h1 { font-size: clamp(32px, 4vw, 54px); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; margin: 12px 0 14px; }
+.hero p { color: #3a3833; font-size: 1.05rem; max-width: 560px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+
+.status-card { background: var(--surface); border-radius: 20px; padding: 22px; box-shadow: var(--shadow-lift); }
+.status-head { display: flex; align-items: center; gap: 8px; }
+.status-title { font-weight: 600; }
+.live-dot { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: .74rem; color: var(--caption); }
+.live-dot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--action); box-shadow: 0 0 0 3px rgba(1,212,229,.25); }
+.status-time { display: flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--muted); margin: 10px 0 16px; }
+.status-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lvl { background: var(--bg); border-radius: 14px; padding: 12px 10px; border-top: 4px solid var(--c); }
+.lvl strong { display: block; font-size: 1.7rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+.lvl span { font-size: .74rem; color: var(--muted); }
+.lvl-red { --c: var(--risk-red); } .lvl-orange { --c: var(--risk-orange); } .lvl-yellow { --c: var(--risk-yellow); }
+.status-link {
+  margin-top: 16px; width: 100%; display: flex; align-items: center; justify-content: space-between;
+  background: var(--hover); border: 0; border-radius: 12px; padding: 11px 14px; font: 500 .88rem var(--sans); color: var(--text); cursor: pointer;
+}
+.status-link:hover { background: var(--press); }
+
+/* ================= KEY NUMBERS ================= */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+.stat { background: var(--surface); border-radius: 20px; padding: 18px 20px; }
+.stat-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.stat-top .ms { font-size: 22px; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, var(--g1), var(--g2)); }
+.stat strong { display: block; font-size: 2rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; }
+.stat strong small { font-size: .9rem; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.stat > span { font-size: .84rem; color: var(--muted); }
+
+.notice { display: flex; gap: 10px; align-items: flex-start; background: var(--banner); border-radius: 16px; padding: 12px 18px; font-size: .88rem; margin-bottom: 56px; }
+
+/* ================= SECTIONS ================= */
+.home-section { margin-bottom: 64px; }
+.section-head { max-width: 760px; margin-bottom: 24px; }
+.section-title { font-size: clamp(26px, 2.8vw, 38px); font-weight: 600; letter-spacing: -.02em; line-height: 1.25; margin: 8px 0 8px; }
+.section-subtitle { color: var(--muted); }
+
+/* product cards */
+.modules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.module-card { background: var(--surface); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; transition: transform .2s, box-shadow .2s; }
+.module-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+.module-head { display: flex; align-items: center; gap: 10px; }
+.module-icon { font-size: 26px; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(135deg, var(--g1), var(--g2)); }
+.module-kicker { margin-left: auto; font-size: .76rem; color: var(--caption); text-align: right; }
+.module-card h3 { font-size: 1.28rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.3; margin: 18px 0 4px; }
+.module-eng { font-size: .84rem; font-weight: 500; color: var(--muted); margin-bottom: 10px; }
+.module-card p { color: var(--muted); font-size: .92rem; line-height: 1.6; flex: 1; }
+.module-link {
+  margin-top: 22px; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+  background: transparent; color: var(--text); border: 1px solid var(--text); border-radius: 360px; padding: 8px 16px;
+  font: 500 .88rem var(--sans); cursor: pointer; transition: background .2s;
+}
+.module-link:hover { background: var(--press); }
+.module-link .ms { transition: transform .2s; }
+.module-link:hover .ms { transform: translateX(3px); }
+
+/* how it works: connected steps */
+.flow { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; position: relative; counter-reset: step; }
+.flow::before { content: ''; position: absolute; left: 6%; right: 6%; top: 42px; border-top: 2px dashed #c9c5bc; }
+.flow-step { position: relative; background: var(--surface); border-radius: 20px; padding: 18px; counter-increment: step; }
+.flow-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.flow-top .ms { font-size: 24px; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, var(--g1), var(--g2)); }
+.flow-step b { display: block; font-weight: 600; font-size: 1rem; line-height: 1.35; margin-bottom: 4px; }
+.flow-step b::before { content: counter(step) '. '; font-family: var(--mono); color: var(--caption); font-weight: 500; }
+.flow-step p { color: var(--muted); font-size: .86rem; line-height: 1.55; }
+
+/* risk levels */
+.levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.level-card { display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border-radius: 20px; padding: 20px; }
+.level-swatch { width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; background: var(--c); }
+.level-card b { display: block; font-weight: 600; }
+.level-range { display: inline-block; font-family: var(--mono); font-size: .8rem; margin: 4px 0 2px; padding: 1px 8px; border-radius: 360px; background: var(--hover); }
+.level-red { --c: var(--risk-red); } .level-orange { --c: var(--risk-orange); } .level-yellow { --c: var(--risk-yellow); }
+
+/* download band */
+.cta-band {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  border-radius: 30px; padding: 40px 44px; background: linear-gradient(120deg, #e4f8b8, #9ef0d9 55%, #7fe9f2);
+}
+.cta-band h2 { font-size: clamp(24px, 2.6vw, 34px); font-weight: 600; letter-spacing: -.02em; line-height: 1.25; margin: 10px 0 6px; }
+.cta-band p { color: #2f3a37; max-width: 620px; }
+.cta-band .btn { background: var(--text); border-color: var(--text); color: #fff; }
+.cta-band .btn:hover { background: #2b3036; border-color: #2b3036; }
+
+/* ================= CONTROLS ================= */
+.btn, .btn-secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 360px; height: 42px; padding: 0 18px; font: 500 .94rem var(--sans); cursor: pointer; transition: background .2s;
+}
+.btn { background: var(--action); border: 2px solid var(--action); color: var(--text); }
+.btn:hover { background: var(--action-hover); border-color: var(--action-hover); }
+.btn-secondary { background: transparent; border: 1px solid var(--text); color: var(--text); }
+.btn-secondary:hover { background: rgba(255,255,255,.5); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.btn-full { width: 100%; }
+.btn-ghost { background: transparent; border: 1px solid var(--text); }
+.btn-ghost:hover { background: var(--press); border-color: var(--text); }
+.btn-back {
+  margin-top: 28px; display: inline-flex; align-items: center; gap: 6px; background: transparent; color: var(--text);
+  border: 1px solid var(--text); border-radius: 360px; height: 40px; padding: 0 18px; font: 500 .92rem var(--sans); cursor: pointer;
+}
+.btn-back:hover { background: var(--press); }
+
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: .82rem; font-weight: 500; margin-bottom: 6px; }
+select, input { width: 100%; height: 42px; padding: 0 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: .92rem var(--sans); }
+select:focus, input:focus { outline: 2px solid var(--text); outline-offset: 0; }
+.small-note { color: var(--caption); font-size: .8rem; line-height: 1.45; margin: 6px 0; }
+.divider { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
+.info-note { display: flex; gap: 8px; margin-top: 16px; padding: 12px; border-radius: 14px; background: var(--tint); font-size: .82rem; line-height: 1.5; }
+
+/* ================= PRODUCT PAGES ================= */
+.page-head { margin: 16px 0 24px; }
+.crumbs { font-size: .82rem; color: var(--caption); margin-bottom: 14px; }
+.crumbs a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.page-title-row { display: flex; gap: 18px; align-items: center; }
+.page-icon { font-size: 34px; width: 68px; height: 68px; border-radius: 20px; display: grid; place-items: center; background: linear-gradient(135deg, var(--g1), var(--g2)); }
+.page-badges { display: flex; align-items: center; gap: 10px; }
+.page-head h2 { font-size: clamp(28px, 3.2vw, 44px); font-weight: 600; letter-spacing: -.02em; line-height: 1.2; margin: 6px 0 4px; }
+.page-head p { color: var(--muted); }
+
+.card { background: var(--surface); border-radius: 20px; padding: 20px; }
+.side-title { font-family: var(--mono); font-size: .72rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--caption); margin-bottom: 14px; }
+.panel-title { font-size: 1.12rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; margin-bottom: 12px; }
+
+.product-layout { display: grid; grid-template-columns: 260px minmax(350px, 1fr) 300px; gap: 20px; align-items: start; }
+.product-layout.two-col { grid-template-columns: 260px minmax(350px, 1fr); }
+.chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.chart-head .panel-title { margin-bottom: 0; font-size: 1.35rem; }
+.chart-desc { color: var(--muted); font-size: .9rem; margin: 4px 0 14px; }
+.tabs, .time-group { display: inline-flex; gap: 4px; background: var(--hover); padding: 4px; border-radius: 360px; flex-shrink: 0; }
+.tabs button, .time-button { background: transparent; border: 0; border-radius: 360px; padding: 6px 14px; font: 500 .82rem var(--sans); color: var(--muted); cursor: pointer; }
+.time-button { font-family: var(--mono); font-size: .78rem; padding: 5px 12px; }
+.tabs button.active, .time-button.active { background: var(--surface); color: var(--text); box-shadow: 0 2px 6px rgba(19,22,25,.08); }
+.forecast-times { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; font-size: .82rem; color: var(--muted); }
+
+.legend { display: grid; gap: 9px; margin: 4px 0 8px; }
+.legend-row { display: flex; align-items: center; gap: 9px; font-size: .86rem; }
+.legend-row .num { margin-left: auto; font-family: var(--mono); font-size: .76rem; color: var(--caption); }
+.swatch { width: 14px; height: 14px; border-radius: 5px; flex-shrink: 0; }
+.sw-red { background: var(--risk-red); } .sw-orange { background: var(--risk-orange); } .sw-yellow { background: var(--risk-yellow); }
+
+.map { height: 480px; border-radius: 16px; padding: 20px; background: linear-gradient(135deg, #e6f6ff 0%, #eceaff 50%, #fff4dc 100%); display: flex; justify-content: center; align-items: center; text-align: center; }
+.map-message { background: var(--surface); border-radius: 16px; padding: 20px 24px; max-width: 320px; font-size: .9rem; box-shadow: var(--shadow); }
+.map-message strong { display: block; font-weight: 600; margin-bottom: 6px; }
+/* live data: real product image inside the map box */
+.map.has-img { height: auto; padding: 12px; background: #fff; border: 1px solid var(--border); display: block; }
+.map.has-img a { display: block; }
+.map.has-img img { display: block; width: 100%; max-height: 760px; object-fit: contain; border-radius: 10px; cursor: zoom-in; }
+.map-caption { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: .78rem; color: var(--caption); }
+.map-caption { align-items: center; }
+/* stats are links now */
+a.stat { text-decoration: none; color: var(--text); cursor: pointer; transition: box-shadow .2s, transform .2s; }
+a.stat:hover { box-shadow: var(--shadow-lift); transform: translateY(-2px); }
+.stat-date { font-size: 1.35rem !important; }
+.dl-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+/* rainfall */
+.tabs-full { display: flex; width: 100%; }
+.tabs-full button { flex: 1; }
+.thumbs-title { font-size: .82rem; font-weight: 600; color: var(--muted); margin: 16px 0 8px; }
+.thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.thumb { background: #fff; border: 2px solid var(--border); border-radius: 14px; padding: 6px; cursor: pointer; font: 500 .8rem var(--sans); color: var(--muted); text-align: center; }
+.thumb img { display: block; width: 100%; height: 120px; object-fit: contain; margin-bottom: 4px; }
+.thumb.active { border-color: var(--text); color: var(--text); }
+.thumb:hover { border-color: var(--action); }
+/* water level */
+.wl-bar { display: flex; align-items: center; gap: 16px 24px; flex-wrap: wrap; margin-bottom: 20px; padding: 14px 18px; }
+.wl-key { display: flex; gap: 16px; flex-wrap: wrap; font-size: .82rem; color: var(--muted); }
+.wl-key span { display: inline-flex; align-items: center; gap: 6px; }
+.wl-key i { width: 22px; height: 0; border-top: 2px solid; }
+.wl-key .k-obs { border-color: #000; } .wl-key .k-fc { border-top-style: dashed; border-color: #0000ff; } .wl-key .k-bank { border-color: #ff0000; }
+.wl-date { margin-left: auto; font-size: .84rem; color: var(--muted); }
+.wl-group { margin-bottom: 28px; }
+.wl-group h3 { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; margin-bottom: 12px; }
+.wl-group h3 small { font-size: .8rem; font-weight: 500; color: var(--caption); }
+/* one row of three stations per river on wide screens, one per row on narrow ones */
+.wl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.wl-card { background: var(--surface); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; }
+.wl-card-head { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.wl-card-head b { font-size: .95rem; line-height: 1.3; }
+.wl-card-head .btn-download { margin-left: auto; height: 32px; padding: 0 12px; font-size: .8rem; }
+.wl-open { position: relative; display: block; width: 100%; padding: 0; border: 0; background: #fff; border-radius: 10px; cursor: zoom-in; margin-top: auto; }
+.wl-open img { display: block; width: 100%; aspect-ratio: 3 / 1; object-fit: contain; border-radius: 10px; }
+.wl-open .ms { position: absolute; right: 8px; bottom: 8px; font-size: 18px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: rgba(19,22,25,.72); color: #fff; opacity: 0; transition: opacity .2s; }
+.wl-open:hover .ms, .wl-open:focus-visible .ms { opacity: 1; }
+.map-open img { aspect-ratio: auto; max-height: 760px; }
+.wl-hint { font-size: .8rem; color: var(--caption); margin: -6px 0 12px; }
+@media (max-width: 960px) { .wl-grid { grid-template-columns: minmax(0, 1fr); } .wl-date { margin-left: 0; } .wl-open .ms { opacity: 1; } }
+
+/* full-size viewer (works inside claude.ai, where new tabs may not open) */
+.viewer { position: fixed; inset: 0; z-index: 200; display: none; flex-direction: column; background: rgba(19,22,25,.92); color: #fff; padding: 16px; }
+.viewer.open { display: flex; }
+.viewer-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.viewer-title { font-weight: 600; font-size: 1rem; margin-right: auto; }
+.viewer-count { font-family: var(--mono); font-size: .8rem; opacity: .75; }
+.viewer button { min-width: 44px; height: 44px; border-radius: 360px; border: 1px solid rgba(255,255,255,.5); background: transparent; color: #fff; font: 500 .88rem var(--sans); display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; cursor: pointer; }
+.viewer button:hover { background: rgba(255,255,255,.12); }
+.viewer button:disabled { opacity: .35; cursor: default; }
+.viewer button[hidden] { display: none; }
+.viewer button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.viewer-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 14px; overflow: auto; }
+.viewer-stage img { max-width: 100%; max-height: 100%; object-fit: contain; }
+/* phones: wide charts open at double width and scroll sideways from their left edge */
+@media (max-width: 600px) {
+  .viewer { padding: 10px; }
+  .viewer-stage.wide { justify-content: flex-start; }
+  .viewer-stage.wide img { max-width: none; max-height: none; width: 200%; flex: none; }
+}
+body.viewer-on { overflow: hidden; }
+.map-caption .btn-download { height: 32px; padding: 0 12px; font-size: .8rem; }
+.btn-download:disabled, .btn:disabled { opacity: .45; cursor: not-allowed; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--text); color: #fff; padding: 10px 18px; border-radius: 360px; font-size: .88rem; transition: opacity .2s, transform .2s; z-index: 100; max-width: calc(100vw - 32px); }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+.map[hidden], .ffr-tableview[hidden], .search-panel[hidden] { display: none !important; }
+/* grid items may shrink, so a wide table scrolls inside its box instead of widening the page */
+.product-layout > *, .ffr-tableview { min-width: 0; }
+/* narrow phones: logo only, so search, language and download fit on one row */
+@media (max-width: 420px) {
+  .topnav-inner { gap: 8px; }
+  .brand > span:not(.brand-mark) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lang-switch button { min-width: 40px; padding: 0 8px; }
+}
+/* FFR table view */
+.ffr-tableview { border: 1px solid var(--border); border-radius: 16px; padding: 14px; background: #fff; }
+.tv-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: .86rem; color: var(--muted); }
+.tv-scroll { overflow-x: auto; }
+.tv { width: 100%; min-width: 460px; }
+.tv th { padding: 0; }
+.tv .sort { display: inline-flex; align-items: center; gap: 4px; width: 100%; min-height: 40px; padding: 6px; background: none; border: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; text-align: left; }
+.tv .sort:hover { color: var(--text); }
+.tv .sort.on { color: var(--text); }
+.tv .sort.on::after { content: '▾'; font-size: .9em; }
+.tv th[aria-sort="ascending"] .sort.on::after { content: '▴'; }
+.tv .sort:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; border-radius: 6px; }
+.r-none { background: var(--hover); color: var(--caption); }
+.r-none::before { display: none; }
+.empty-row td { color: var(--caption); text-align: center; padding: 18px 6px; }
+.live-dot.stale::before { background: var(--risk-orange); box-shadow: 0 0 0 3px rgba(237,146,47,.25); }
+.live-dot.off::before { background: var(--risk-red); box-shadow: 0 0 0 3px rgba(217,72,65,.25); }
+.stale-banner { display: none; gap: 10px; align-items: flex-start; background: #fde3e1; color: #a8322c; border-radius: 16px; padding: 12px 18px; font-size: .88rem; margin-bottom: 20px; }
+body.data-stale .stale-banner, body.data-off .stale-banner { display: flex; }
+.source-line { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; font-size: .8rem; color: var(--caption); }
+.source-line b { color: var(--text); font-weight: 600; }
+
+.summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+.summary-box { background: var(--bg); border-radius: 14px; padding: 14px 6px 12px; text-align: center; }
+.summary-box i { display: block; width: 10px; height: 10px; border-radius: 50%; margin: 0 auto 6px; }
+.summary-box strong { display: block; font-size: 1.8rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+.summary-box span { font-family: var(--mono); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--caption); }
+
+table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+th { text-align: left; font-family: var(--mono); font-size: .68rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--caption); padding: 6px; border-bottom: 1px solid var(--border); }
+td { padding: 8px 6px; border-bottom: 1px solid var(--border); }
+tbody tr:hover td { background: var(--hover); }
+td.rank { font-family: var(--mono); color: var(--caption); width: 34px; }
+.risk-label { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 360px; font-size: .76rem; font-weight: 600; }
+.risk-label::before { content: ''; width: 8px; height: 8px; border-radius: 50%; }
+.r-red    { background: #fde3e1; color: #a8322c; } .r-red::before    { background: var(--risk-red); }
+.r-orange { background: #fdebd6; color: #95520f; } .r-orange::before { background: var(--risk-orange); }
+.r-yellow { background: #fbf1c4; color: #745d0c; } .r-yellow::before { background: var(--risk-yellow); }
+
+.download-list { display: grid; gap: 12px; }
+.download-row { display: flex; align-items: center; gap: 16px; background: var(--surface); border-radius: 20px; padding: 16px 20px; transition: box-shadow .2s; }
+.download-row:hover { box-shadow: var(--shadow-lift); }
+.dl-icon { font-size: 24px; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(135deg, var(--g1), var(--g2)); }
+.dl-text { flex: 1; }
+.download-row h4 { font-size: 1.05rem; font-weight: 600; letter-spacing: -.01em; margin-bottom: 2px; }
+.download-row h4 .badge-code { margin-left: 6px; }
+.download-row p { color: var(--muted); font-size: .85rem; }
+.btn-download { display: inline-flex; align-items: center; gap: 6px; background: transparent; color: var(--text); border: 1px solid var(--text); border-radius: 360px; height: 36px; padding: 0 16px; font: 500 .86rem var(--sans); cursor: pointer; white-space: nowrap; }
+.btn-download:hover { background: var(--press); }
+
+/* ================= FOOTER ================= */
+.footer-wrap { border-top: 1px solid var(--border); margin-top: 24px; }
+.footer-grid { max-width: 1280px; margin: 0 auto; padding: 40px 20px 24px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; }
+.footer-about p { color: var(--muted); font-size: .88rem; margin-top: 12px; max-width: 420px; }
+.footer-col h5 { font-family: var(--mono); font-size: .72rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--caption); margin-bottom: 10px; }
+.footer-col a, .footer-col > span { display: block; font-size: .88rem; padding: 3px 0; text-decoration: none; color: var(--text); }
+.footer-col > span { color: var(--caption); }
+.footer-col a:hover { text-decoration: underline; }
+.footer-bottom { max-width: 1280px; margin: 0 auto; padding: 16px 20px 32px; font-size: .8rem; color: var(--caption); border-top: 1px solid var(--border); }
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1100px) {
+  .product-layout { grid-template-columns: 240px 1fr; }
+  .right-panel { grid-column: 1 / -1; }
+  .flow { grid-template-columns: repeat(3, 1fr); }
+  .flow::before { display: none; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; padding: 40px 28px; }
+  .levels { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .topnav-inner { flex-wrap: wrap; }
+  .nav-links { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .nav-cta { margin-left: auto; }
+  .brand small { display: none; }
+  .hero { border-radius: 22px; padding: 32px 22px; }
+  .hero::before, .hero::after { display: none; }
+  .stats, .flow { grid-template-columns: 1fr; }
+  .product-layout, .product-layout.two-col { grid-template-columns: 1fr; }
+  .map { height: 340px; }
+  .chart-head { flex-direction: column; }
+  .cta-band { padding: 28px 22px; border-radius: 22px; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .download-row { flex-wrap: wrap; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= NAVIGATION BAR ================= -->
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="brand" onclick="showPage('home')">
+      <span class="brand-mark ms" aria-hidden="true">water_drop</span>
+      <span><b>FFGS Thailand</b><small>Flash Flood Guidance System</small></span>
+    </div>
+    <div class="nav-links">
+      <a data-page="home"       onclick="showPage('home')">หน้าแรก</a>
+      <a data-page="rain"       onclick="showPage('rain')">ปริมาณฝน</a>
+      <a data-page="waterlevel" onclick="showPage('waterlevel')">ระดับน้ำ</a>
+      <a data-page="ffr"        onclick="showPage('ffr')" title="คาดการณ์พื้นที่เสี่ยงน้ำท่วมฉับพลัน">เสี่ยงน้ำท่วม</a>
+      <a data-page="ffg"        onclick="showPage('ffg')" title="ค่าความสามารถในการรองรับปริมาณน้ำฝน">ค่า FFG</a>
+      <a data-page="soil"       onclick="showPage('soil')">ความชื้นในดิน</a>
+      <a data-page="landslide"  onclick="showPage('landslide')" title="การประเมินพื้นที่ดินถล่ม">ดินถล่ม</a>
+    </div>
+    <button class="nav-search" id="search-open" aria-label="ค้นหาพื้นที่" aria-expanded="false" aria-controls="search-panel" onclick="toggleSearch()"><span class="ms" aria-hidden="true">search</span></button>
+    <div class="lang-switch" role="group" aria-label="ภาษา / Language">
+      <button data-lang="th" aria-pressed="true" onclick="setLang('th')">ไทย</button>
+      <button data-lang="en" aria-pressed="false" onclick="setLang('en')" lang="en">EN</button>
+    </div>
+    <a class="nav-cta" data-page="download" onclick="showPage('download')"><span class="ms" aria-hidden="true">download</span><span class="cta-text">ดาวน์โหลดข้อมูล</span></a>
+  </div>
+
+  <!-- area search: one box for the whole site -->
+  <div class="search-panel" id="search-panel" hidden>
+    <div class="search-inner">
+      <div class="search-box">
+        <span class="ms" aria-hidden="true">search</span>
+        <label for="gsearch" class="sr-only">ค้นหาพื้นที่</label>
+        <input id="gsearch" type="search" autocomplete="off" placeholder="พิมพ์ชื่อจังหวัด อำเภอ หรือรหัสสถานี เช่น นราธิวาส" oninput="renderSearch()">
+        <button class="search-close" aria-label="ปิดการค้นหา" onclick="toggleSearch(false)"><span class="ms" aria-hidden="true">close</span></button>
+      </div>
+      <div class="search-results" id="gresults" aria-live="polite"></div>
+    </div>
+  </div>
+</nav>
+
+<div class="block-container">
+
+<!-- ======================================================
+     HOMEPAGE
+     ====================================================== -->
+<section id="home" class="page active">
+
+  <!-- HERO: title + latest-situation card -->
+  <section class="hero">
+    <div class="hero-text">
+      <div class="eyebrow">Flash Flood Guidance System (FFGS)</div>
+      <h1>ระบบติดตามและประเมินพื้นที่เสี่ยงภัยน้ำท่วมฉับพลัน</h1>
+      <p>ข้อมูลปริมาณฝน ความชื้นในดิน และแผนที่ประเมินความเสี่ยง เพื่อสนับสนุนการเฝ้าระวังและการเตรียมพร้อมรับมือภัยพิบัติ</p>
+      <div class="hero-actions">
+        <button class="btn" onclick="showPage('ffr')">ดูพื้นที่เสี่ยงน้ำท่วมฉับพลัน</button>
+        <button class="btn-secondary" onclick="showPage('rain')">ปริมาณฝนสะสม</button>
+      </div>
+    </div>
+
+    <aside class="status-card">
+      <div class="status-head">
+        <span class="badge-code">FFR</span>
+        <span class="status-title">สถานการณ์ล่าสุด</span>
+        <span class="live-dot" id="live-dot">กำลังโหลด…</span>
+      </div>
+      <div class="status-time"><span class="ms" aria-hidden="true">schedule</span>ออกประกาศ <span id="home-issued">--</span> · คาดการณ์ 24 ชั่วโมงข้างหน้า</div>
+      <div class="status-levels">
+        <div class="lvl lvl-red"><strong id="home-red">--</strong><span>อำเภอ · สีแดง</span></div>
+        <div class="lvl lvl-orange"><strong id="home-orange">--</strong><span>อำเภอ · สีส้ม</span></div>
+        <div class="lvl lvl-yellow"><strong id="home-yellow">--</strong><span>อำเภอ · สีเหลือง</span></div>
+      </div>
+      <button class="status-link" onclick="showPage('ffr')">ดูแผนที่ความเสี่ยงรายอำเภอ <span class="ms" aria-hidden="true">arrow_forward</span></button>
+    </aside>
+  </section>
+
+  <!-- KEY NUMBERS -->
+  <section class="stats">
+    <a class="stat h-claret" onclick="showPage('ffr')"><div class="stat-top"><span class="ms" aria-hidden="true">flood</span><span class="badge-code">FFR</span></div><strong><span id="stat-ffr">--</span><small> อำเภอ</small></strong><span>พื้นที่เสี่ยงน้ำท่วมฉับพลัน 24 ชม.</span></a>
+    <a class="stat h-aqua" onclick="showPage('waterlevel')"><div class="stat-top"><span class="ms" aria-hidden="true">waves</span><span class="badge-code">WL</span></div><strong><span id="stat-wl">--</span><small> สถานี</small></strong><span>คาดการณ์ระดับน้ำ · <span id="stat-wl-rivers">--</span> ลุ่มน้ำ</span></a>
+    <a class="stat h-navy" onclick="showPage('rain')"><div class="stat-top"><span class="ms" aria-hidden="true">rainy</span><span class="badge-code">RAIN</span></div><strong class="stat-date" id="stat-rain">--</strong><span>แผนที่ฝนรายวันล่าสุด</span></a>
+    <a class="stat h-green" onclick="showPage('soil')"><div class="stat-top"><span class="ms" aria-hidden="true">humidity_percentage</span><span class="badge-code">ASM</span></div><strong class="stat-date" id="stat-asm">--</strong><span>แผนที่ความชื้นในดินล่าสุด</span></a>
+  </section>
+
+  <div class="stale-banner"><span class="ms" aria-hidden="true">info</span><span id="stale-text">ข้อมูลยังไม่ได้รับการปรับปรุง</span></div>
+  <div class="notice"><span class="ms" aria-hidden="true">info</span><span><b>ต้นแบบเชื่อมข้อมูลจริง:</b> ข้อมูลฝน ระดับน้ำ FFR, FFG, ASM และ LHA ดึงจากสำเนาไฟล์ล่าสุดของเซิร์ฟเวอร์ภายใน (latest.json) · ปรับปรุงไฟล์เมื่อ <span id="sync-time">--</span> · หน้าเว็บตรวจสอบข้อมูลใหม่ทุก 5 นาที</span></div>
+
+  <!-- PRODUCT CARDS -->
+  <section class="home-section">
+    <div class="section-head">
+      <div class="eyebrow">Products</div>
+      <h2 class="section-title">ข้อมูลและเครื่องมือเฝ้าระวัง</h2>
+      <p class="section-subtitle">เลือกหัวข้อที่ต้องการดู · สามารถเพิ่มแผนที่ กราฟ และตารางข้อมูลในแต่ละหน้าได้</p>
+    </div>
+
+    <div class="modules-grid">
+      <div class="module-card h-navy">
+        <div class="module-head"><span class="module-icon ms" aria-hidden="true">rainy</span><span class="badge-code">RAIN</span><span class="module-kicker">ข้อมูลปริมาณฝน</span></div>
+        <h3>ปริมาณฝนรายวัน</h3>
+        <div class="module-eng">Daily Rainfall</div>
+        <p>แผนที่ปริมาณฝนรายวันของประเทศไทยและกรุงเทพมหานคร ย้อนหลัง 3 วัน</p>
+        <button class="module-link" onclick="showPage('rain')">ดูแผนที่ปริมาณฝน <span class="ms" aria-hidden="true">arrow_forward</span></button>
+      </div>
+
+      <div class="module-card h-aqua">
+        <div class="module-head"><span class="module-icon ms" aria-hidden="true">waves</span><span class="badge-code">WL</span><span class="module-kicker">กราฟคาดการณ์ระดับน้ำ</span></div>
+        <h3>คาดการณ์ระดับน้ำ</h3>
+        <div class="module-eng">Water Level Forecast</div>
+        <p>ระดับน้ำตรวจวัดและคาดการณ์ล่วงหน้ารายสถานี เทียบกับระดับตลิ่ง ลุ่มน้ำโก-ลก และลุ่มน้ำตาปี</p>
+        <button class="module-link" onclick="showPage('waterlevel')">ดูกราฟระดับน้ำ <span class="ms" aria-hidden="true">arrow_forward</span></button>
+      </div>
+
+      <div class="module-card h-claret">
+        <div class="module-head"><span class="module-icon ms" aria-hidden="true">flood</span><span class="badge-code">FFR</span><span class="module-kicker">แผนที่คาดการณ์ความเสี่ยง</span></div>
+        <h3>คาดการณ์พื้นที่เสี่ยงน้ำท่วมฉับพลัน</h3>
+        <div class="module-eng">Flash Flood Risk (FFR)</div>
+        <p>แผนที่คาดการณ์แสดงระดับความเสี่ยงน้ำท่วมฉับพลัน</p>
+        <button class="module-link" onclick="showPage('ffr')">ดูพื้นที่เสี่ยงน้ำท่วมฉับพลัน <span class="ms" aria-hidden="true">arrow_forward</span></button>
+      </div>
+
+      <div class="module-card h-rust">
+        <div class="module-head"><span class="module-icon ms" aria-hidden="true">speed</span><span class="badge-code">FFG</span><span class="module-kicker">แผนที่คาดการณ์</span></div>
+        <h3>ค่าความสามารถในการรองรับปริมาณน้ำฝนของพื้นที่</h3>
+        <div class="module-eng">Flash Flood Guidance (FFG)</div>
+        <p>ประเมินความสามารถในการรองรับปริมาณฝนของพื้นที่น้ำล้นตลิ่งหรือน้ำท่วมฉับพลัน</p>
+        <button class="module-link" onclick="showPage('ffg')">ดูค่า FFG <span class="ms" aria-hidden="true">arrow_forward</span></button>
+      </div>
+
+      <div class="module-card h-green">
+        <div class="module-head"><span class="module-icon ms" aria-hidden="true">humidity_percentage</span><span class="badge-code">ASM</span><span class="module-kicker">แผนที่ความชื้นในดิน</span></div>
+        <h3>ความชื้นในดินเฉลี่ย</h3>
+        <div class="module-eng">Average Soil Moisture (ASM)</div>
+        <p>สภาพความชื้นในดินจากดาวเทียม ใช้ประกอบการประเมินการตอบสนองต่อฝนและความเสี่ยง</p>
+        <button class="module-link" onclick="showPage('soil')">ดูแผนที่ความชื้นในดิน <span class="ms" aria-hidden="true">arrow_forward</span></button>
+      </div>
+
+      <div class="module-card h-violet">
+        <div class="module-head"><span class="module-icon ms" aria-hidden="true">landslide</span><span class="badge-code">LHA</span><span class="module-kicker">พื้นที่เฝ้าระวังดินถล่ม</span></div>
+        <h3>การประเมินภัยดินถล่ม</h3>
+        <div class="module-eng">Landslide Hazards Assessment (LHA)</div>
+        <p>แผนที่ประเมินพื้นที่เฝ้าระวังดินถล่ม โดยใช้ดัชนี (Landslide Threat Index) จาก SEAFFGS</p>
+        <button class="module-link" onclick="showPage('landslide')">ดูแผนที่เฝ้าระวังดินถล่ม <span class="ms" aria-hidden="true">arrow_forward</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW THE PRODUCTS CONNECT -->
+  <section class="home-section flow-section">
+    <div class="section-head">
+      <div class="eyebrow">How it works</div>
+      <h2 class="section-title">ข้อมูลแต่ละชุดเชื่อมโยงกันอย่างไร</h2>
+      <p class="section-subtitle">ระบบนำข้อมูลฝนและความชื้นในดินมาประเมินค่าความสามารถในการรองรับฝน แล้วเปรียบเทียบกับฝนคาดการณ์เพื่อบอกระดับความเสี่ยง</p>
+    </div>
+    <ol class="flow">
+      <li class="flow-step h-navy">
+        <div class="flow-top"><span class="ms" aria-hidden="true">rainy</span><span class="badge-code">RAIN</span></div>
+        <b>ปริมาณฝน</b>
+        <p>ฝนสะสมจากการตรวจวัด และฝนคาดการณ์ในช่วงเวลาข้างหน้า</p>
+      </li>
+      <li class="flow-step h-green">
+        <div class="flow-top"><span class="ms" aria-hidden="true">humidity_percentage</span><span class="badge-code">ASM</span></div>
+        <b>ความชื้นในดิน</b>
+        <p>ดินที่อิ่มน้ำแล้วจะรองรับฝนเพิ่มได้น้อยลง</p>
+      </li>
+      <li class="flow-step h-rust">
+        <div class="flow-top"><span class="ms" aria-hidden="true">speed</span><span class="badge-code">FFG</span></div>
+        <b>ค่าความสามารถรองรับฝน</b>
+        <p>ปริมาณฝนที่ทำให้เกิดน้ำล้นตลิ่งในพื้นที่นั้น</p>
+      </li>
+      <li class="flow-step h-claret">
+        <div class="flow-top"><span class="ms" aria-hidden="true">flood</span><span class="badge-code">FFR</span></div>
+        <b>ระดับความเสี่ยง</b>
+        <p>เปรียบเทียบฝนคาดการณ์กับค่า FFG แล้วแบ่งเป็นสีแดง ส้ม เหลือง</p>
+      </li>
+      <li class="flow-step h-violet">
+        <div class="flow-top"><span class="ms" aria-hidden="true">landslide</span><span class="badge-code">LHA</span></div>
+        <b>พื้นที่เฝ้าระวังดินถล่ม</b>
+        <p>ดัชนีเฝ้าระวังดินถล่มจาก SEAFFGS</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- RISK LEVELS -->
+  <section class="home-section">
+    <div class="section-head">
+      <div class="eyebrow">Risk levels</div>
+      <h2 class="section-title">ระดับความเสี่ยงน้ำท่วมฉับพลัน</h2>
+      <p class="section-subtitle">ค่า FFR และสีที่ใช้บนแผนที่ · ค่าเกณฑ์เป็นค่าชั่วคราวจากภาพร่างที่ได้รับ</p>
+    </div>
+    <div class="levels">
+      <div class="level-card level-red"><span class="level-swatch"></span><div><b>สีแดง · ความเสี่ยงสูง</b><span class="level-range">FFR &gt; 0.4</span><p class="small-note">คำอธิบายและข้อแนะนำ: รอข้อมูลจากหน่วยงาน</p></div></div>
+      <div class="level-card level-orange"><span class="level-swatch"></span><div><b>สีส้ม · ความเสี่ยงปานกลาง</b><span class="level-range">FFR 0.2–0.4</span><p class="small-note">คำอธิบายและข้อแนะนำ: รอข้อมูลจากหน่วยงาน</p></div></div>
+      <div class="level-card level-yellow"><span class="level-swatch"></span><div><b>สีเหลือง · ความเสี่ยงต่ำ</b><span class="level-range">FFR 0.01–0.2</span><p class="small-note">คำอธิบายและข้อแนะนำ: รอข้อมูลจากหน่วยงาน</p></div></div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD BAND -->
+  <section class="cta-band">
+    <div>
+      <span class="badge-code">CSV</span>
+      <h2>ดาวน์โหลดข้อมูลไปวิเคราะห์ต่อ</h2>
+      <p>รายชื่ออำเภอเสี่ยงน้ำท่วมฉับพลัน (CSV) แผนที่ฝน FFG ความชื้นในดิน ดินถล่ม และกราฟระดับน้ำ (PNG)</p>
+    </div>
+    <button class="btn" onclick="showPage('download')"><span class="ms" aria-hidden="true">download</span> ไปที่หน้าดาวน์โหลด</button>
+  </section>
+</section>
+
+
+<!-- ======================================================
+     01. ACCUMULATED RAINFALL
+     ====================================================== -->
+<section id="rain" class="page">
+  <div class="page-head">
+    <div class="crumbs"><a onclick="showPage('home')">หน้าแรก</a> / ปริมาณฝนรายวัน</div>
+    <div class="page-title-row h-navy">
+      <span class="page-icon ms" aria-hidden="true">rainy</span>
+      <div>
+        <div class="page-badges"><span class="badge-code">RAIN</span><span class="eyebrow">Daily Rainfall</span></div>
+        <h2>ปริมาณฝนรายวัน</h2>
+        <p>แผนที่ปริมาณฝนรายวันของประเทศไทยและกรุงเทพมหานคร</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-layout two-col">
+    <aside class="card side">
+      <h3 class="side-title">เลือกข้อมูล</h3>
+      <div class="field">
+        <label>พื้นที่ / Area</label>
+        <div class="tabs tabs-full" id="rain-area">
+          <button class="active" data-area="thailand" onclick="setRainArea('thailand')">ประเทศไทย</button>
+          <button data-area="bangkok" onclick="setRainArea('bangkok')">กรุงเทพฯ</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>วันที่ข้อมูล / Date</label>
+        <select id="rain-date" onchange="renderRain()"><option>--</option></select>
+      </div>
+
+      <hr class="divider">
+
+      <h3 class="side-title">ปริมาณฝน (มม.)</h3>
+      <div class="legend">
+        <div class="legend-row"><span class="swatch" style="background:#ff0000"></span><span>ฝนหนักมาก</span><span class="num">&gt; 90</span></div>
+        <div class="legend-row"><span class="swatch" style="background:#ffa500"></span><span>ฝนหนัก</span><span class="num">35–90</span></div>
+        <div class="legend-row"><span class="swatch" style="background:#ffff00"></span><span>ฝนปานกลาง</span><span class="num">10–35</span></div>
+        <div class="legend-row"><span class="swatch" style="background:#00ff00"></span><span>ฝนเล็กน้อย</span><span class="num">0.5–10</span></div>
+      </div>
+      <p class="small-note">สีตามแถบสีบนแผนที่ต้นฉบับ · ชื่อระดับฝนเป็นคำอธิบายประกอบ</p>
+      <div class="info-note"><span class="ms" aria-hidden="true">info</span><span>ฝนที่ตกต่อเนื่องหลายวันทำให้ดินอิ่มน้ำ และเพิ่มโอกาสเกิดน้ำท่วมฉับพลัน</span></div>
+    </aside>
+
+    <section class="card">
+      <div class="chart-head">
+        <h3 class="panel-title" id="rain-title">แผนที่ปริมาณฝนรายวัน</h3>
+      </div>
+      <p class="chart-desc">ปริมาณฝนสะสมรายวัน (มม.)</p>
+      <div class="map" id="rain-map"><div class="map-message"><strong>กำลังโหลดแผนที่…</strong></div></div>
+      <h4 class="thumbs-title">ย้อนหลัง 3 วัน</h4>
+      <div class="thumbs" id="rain-thumbs"></div>
+      <div class="source-line"><span><b>ที่มา:</b> ข้อมูลฝนรายวัน · วันที่ <span id="rain-issued">--</span></span><span>คลิกที่แผนที่เพื่อเปิดภาพขนาดเต็ม</span></div>
+    </section>
+  </div>
+
+  <button class="btn-back" onclick="showPage('home')"><span class="ms" aria-hidden="true">arrow_back</span> กลับหน้าแรก</button>
+</section>
+
+
+<!-- ======================================================
+     01b. WATER LEVEL FORECAST
+     ====================================================== -->
+<section id="waterlevel" class="page">
+  <div class="page-head">
+    <div class="crumbs"><a onclick="showPage('home')">หน้าแรก</a> / คาดการณ์ระดับน้ำ</div>
+    <div class="page-title-row h-aqua">
+      <span class="page-icon ms" aria-hidden="true">waves</span>
+      <div>
+        <div class="page-badges"><span class="badge-code">WL</span><span class="eyebrow">Water Level Forecast</span></div>
+        <h2>คาดการณ์ระดับน้ำรายสถานี</h2>
+        <p>ระดับน้ำตรวจวัดย้อนหลังและคาดการณ์ล่วงหน้า เทียบกับระดับตลิ่ง</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wl-bar card">
+    <div class="tabs" id="wl-rivers"><button class="active">ทั้งหมด</button></div>
+    <div class="wl-key">
+      <span><i class="k-obs"></i>ค่าตรวจวัด</span>
+      <span><i class="k-fc"></i>ค่าคาดการณ์</span>
+      <span><i class="k-bank"></i>ระดับตลิ่ง</span>
+    </div>
+    <span class="wl-date">ข้อมูล ณ <b id="wl-issued">--</b></span>
+  </div>
+
+  <p class="wl-hint">คลิกที่กราฟเพื่อดูขนาดเต็ม · ใช้ปุ่มลูกศรเพื่อเลื่อนดูสถานีถัดไป</p>
+  <div id="wl-groups"><p class="small-note">กำลังโหลดกราฟ…</p></div>
+
+  <div class="info-note" style="margin-top:20px"><span class="ms" aria-hidden="true">info</span><span>หน่วยระดับน้ำ ม.รทก. (เมตร เหนือระดับน้ำทะเลปานกลาง) · ถ้าเส้นคาดการณ์ (สีน้ำเงิน) เข้าใกล้เส้นระดับตลิ่ง (สีแดง) ควรติดตามสถานการณ์อย่างใกล้ชิด</span></div>
+
+  <button class="btn-back" onclick="showPage('home')"><span class="ms" aria-hidden="true">arrow_back</span> กลับหน้าแรก</button>
+</section>
+
+
+<!-- ======================================================
+     02. FLASH FLOOD RISK (FFR)
+     ====================================================== -->
+<section id="ffr" class="page">
+  <div class="page-head">
+    <div class="crumbs"><a onclick="showPage('home')">หน้าแรก</a> / คาดการณ์พื้นที่เสี่ยงน้ำท่วมฉับพลัน</div>
+    <div class="page-title-row h-claret">
+      <span class="page-icon ms" aria-hidden="true">flood</span>
+      <div>
+        <div class="page-badges"><span class="badge-code">FFR</span><span class="eyebrow">Flash Flood Risk</span></div>
+        <h2>คาดการณ์พื้นที่เสี่ยงภัยน้ำท่วมฉับพลัน</h2>
+        <p>แผนที่คาดการณ์ระดับความเสี่ยงน้ำท่วมฉับพลันรายอำเภอ</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-layout">
+    <aside class="card side">
+      <h3 class="side-title">ค้นหาและเลือกข้อมูล</h3>
+      <div class="field">
+        <label>ค้นหาพื้นที่ / Search location</label>
+        <input class="search-input" id="ffr-search" placeholder="จังหวัด หรือ อำเภอ" oninput="renderFFR()">
+      </div>
+      <p class="small-note">พิมพ์ชื่อจังหวัดหรืออำเภอเพื่อกรองรายการและตาราง</p>
+
+      <hr class="divider">
+
+      <h3 class="side-title">ระดับความเสี่ยง FFR</h3>
+      <div class="legend">
+        <div class="legend-row"><span class="swatch sw-red"></span><span>Red</span><span class="num">&gt; 0.4</span></div>
+        <div class="legend-row"><span class="swatch sw-orange"></span><span>Orange</span><span class="num">0.2–0.4</span></div>
+        <div class="legend-row"><span class="swatch sw-yellow"></span><span>Yellow</span><span class="num">0.01–0.2</span></div>
+      </div>
+      <p class="small-note">Risk thresholds are provisional values transcribed from the supplied handwritten sketch.</p>
+      <button class="btn btn-full btn-ghost" id="ffr-csv" onclick="saveData(this)" disabled><span class="ms" aria-hidden="true">download</span> ดาวน์โหลด CSV</button>
+    </aside>
+
+    <section class="card">
+      <div class="chart-head">
+        <h3 class="panel-title" id="ffr-title">ความเสี่ยงน้ำท่วมฉับพลัน 24 ชั่วโมงข้างหน้า</h3>
+        <div class="tabs" role="group" aria-label="มุมมอง / View">
+          <button class="active" id="ffr-view-map" aria-pressed="true" onclick="setFFRView('map')">แผนที่</button>
+          <button id="ffr-view-table" aria-pressed="false" onclick="setFFRView('table')">ตาราง</button>
+        </div>
+      </div>
+      <p class="chart-desc">Forecast information / ข้อมูลคาดการณ์ · ค่า FFR = ปริมาณฝนคาดการณ์ ÷ ค่า FFG</p>
+      <div class="forecast-times">
+        <span class="ms" aria-hidden="true">schedule</span><span>เวลาออกประกาศ</span>
+        <div class="time-group" id="ffr-times"><button class="time-button active">--</button></div>
+      </div>
+      <div class="map" id="ffr-map">
+        <div class="map-message"><strong>กำลังโหลดแผนที่…</strong></div>
+      </div>
+      <div id="ffr-thumbwrap">
+        <h4 class="thumbs-title">ช่วงคาดการณ์ · จากการออกประกาศเดียวกัน</h4>
+        <div class="thumbs" id="ffr-thumbs"></div>
+      </div>
+      <div class="ffr-tableview" id="ffr-tableview" hidden>
+        <div class="tv-head">
+          <span id="tv-count">--</span>
+          <button class="btn-download" id="tv-csv" onclick="downloadFFRTable()"><span class="ms" aria-hidden="true">download</span> CSV ทุกช่วงเวลา</button>
+        </div>
+        <div class="tv-scroll">
+          <table class="tv">
+            <thead><tr>
+              <th><button class="sort" data-sort="province" data-en="Province" onclick="sortFFRTable('province')">จังหวัด</button></th>
+              <th><button class="sort" data-sort="district" data-en="District" onclick="sortFFRTable('district')">อำเภอ</button></th>
+              <th><button class="sort" data-sort="12" data-en="12 h" onclick="sortFFRTable('12')">12 ชม.</button></th>
+              <th><button class="sort" data-sort="24" data-en="24 h" onclick="sortFFRTable('24')">24 ชม.</button></th>
+              <th><button class="sort" data-sort="36" data-en="36 h" onclick="sortFFRTable('36')">36 ชม.</button></th>
+            </tr></thead>
+            <tbody id="tv-body"></tbody>
+          </table>
+        </div>
+        <p class="small-note">คลิกหัวคอลัมน์เพื่อเรียงลำดับ · ช่องค้นหาทางซ้ายใช้กรองตารางได้ · "–" คือไม่อยู่ในระดับเสี่ยง</p>
+      </div>
+      <div class="source-line"><span><b>ที่มา:</b> SEAFFGS · ออกประกาศ <span id="ffr-issued">--</span></span><span>คลิกที่แผนที่เพื่อเปิดภาพขนาดเต็ม</span></div>
+    </section>
+
+    <aside class="right-panel">
+      <div class="card">
+        <h3 class="panel-title">สรุปความเสี่ยงรายอำเภอ</h3>
+        <div class="summary-grid">
+          <div class="summary-box"><i style="background:var(--risk-red)"></i><strong id="ffr-red">--</strong><span>สูง</span></div>
+          <div class="summary-box"><i style="background:var(--risk-orange)"></i><strong id="ffr-orange">--</strong><span>ปานกลาง</span></div>
+          <div class="summary-box"><i style="background:var(--risk-yellow)"></i><strong id="ffr-yellow">--</strong><span>ต่ำ</span></div>
+        </div>
+        <p class="small-note">จำนวนอำเภอในแต่ละระดับความเสี่ยง</p>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3 class="panel-title">อำเภอที่มีความเสี่ยง</h3>
+        <table>
+          <thead><tr><th>#</th><th>อำเภอ</th><th>ระดับ</th></tr></thead>
+          <tbody id="ffr-table">
+            <tr class="empty-row"><td colspan="3">กำลังโหลด…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </aside>
+  </div>
+
+  <button class="btn-back" onclick="showPage('home')"><span class="ms" aria-hidden="true">arrow_back</span> กลับหน้าแรก</button>
+</section>
+
+
+<!-- ======================================================
+     03. FLASH FLOOD GUIDANCE (FFG)
+     ====================================================== -->
+<section id="ffg" class="page">
+  <div class="page-head">
+    <div class="crumbs"><a onclick="showPage('home')">หน้าแรก</a> / ค่าความสามารถในการรองรับปริมาณน้ำฝน</div>
+    <div class="page-title-row h-rust">
+      <span class="page-icon ms" aria-hidden="true">speed</span>
+      <div>
+        <div class="page-badges"><span class="badge-code">FFG</span><span class="eyebrow">Flash Flood Guidance</span></div>
+        <h2>ค่าความสามารถในการรองรับปริมาณน้ำฝนของพื้นที่</h2>
+        <p>ปริมาณฝนที่ทำให้เกิดน้ำล้นตลิ่งหรือน้ำท่วมฉับพลัน</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-layout two-col">
+    <aside class="card side">
+      <h3 class="side-title">อ่านแผนที่</h3>
+      <p class="small-note">เลือกช่วงเวลาฝน 1, 3 หรือ 6 ชั่วโมง จากแผนที่ขนาดเล็กใต้แผนที่หลัก</p>
+      <div class="info-note"><span class="ms" aria-hidden="true">info</span><span>ค่า FFG ยิ่งต่ำ แปลว่าฝนเพียงเล็กน้อยก็อาจทำให้น้ำล้นตลิ่งได้</span></div>
+    </aside>
+
+    <section class="card">
+      <div class="chart-head">
+        <h3 class="panel-title" id="ffg-title">แผนที่ค่า FFG 6 ชั่วโมง</h3>
+      </div>
+      <p class="chart-desc">ปริมาณฝน (มม.) ที่พื้นที่รองรับได้ก่อนเกิดน้ำล้นตลิ่ง</p>
+      <div class="map" id="ffg-map"><div class="map-message"><strong>กำลังโหลดแผนที่…</strong></div></div>
+      <h4 class="thumbs-title">ช่วงเวลาฝน · จากการคำนวณรอบเดียวกัน</h4>
+      <div class="thumbs" id="ffg-thumbs"></div>
+      <div class="source-line"><span><b>ที่มา:</b> SEAFFGS · ข้อมูลเวลา <span id="ffg-issued">--</span></span><span>คลิกที่แผนที่เพื่อเปิดภาพขนาดเต็ม</span></div>
+    </section>
+  </div>
+
+  <button class="btn-back" onclick="showPage('home')"><span class="ms" aria-hidden="true">arrow_back</span> กลับหน้าแรก</button>
+</section>
+
+
+<!-- ======================================================
+     04. SOIL MOISTURE
+     ====================================================== -->
+<section id="soil" class="page">
+  <div class="page-head">
+    <div class="crumbs"><a onclick="showPage('home')">หน้าแรก</a> / ความชื้นในดินเฉลี่ย</div>
+    <div class="page-title-row h-green">
+      <span class="page-icon ms" aria-hidden="true">humidity_percentage</span>
+      <div>
+        <div class="page-badges"><span class="badge-code">ASM</span><span class="eyebrow">Average Soil Moisture</span></div>
+        <h2>ความชื้นในดินเฉลี่ย</h2>
+        <p>สภาพความชื้นในดินจากดาวเทียม</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-layout two-col">
+    <aside class="card side">
+      <h3 class="side-title">อ่านแผนที่</h3>
+      <p class="small-note">เลือกวันที่จากแผนที่ขนาดเล็กใต้แผนที่หลัก</p>
+      <div class="info-note"><span class="ms" aria-hidden="true">info</span><span>ดินที่ชื้นมากจะดูดซับน้ำฝนได้น้อยลง ทำให้น้ำไหลบ่าเร็วขึ้น</span></div>
+    </aside>
+
+    <section class="card">
+      <div class="chart-head">
+        <h3 class="panel-title">แผนที่ความชื้นในดินเฉลี่ยของพื้นที่</h3>
+      </div>
+      <p class="chart-desc">ค่าความชื้นในดินเฉลี่ยจากข้อมูลดาวเทียม</p>
+      <div class="map" id="asm-map"><div class="map-message"><strong>กำลังโหลดแผนที่…</strong></div></div>
+      <h4 class="thumbs-title">ย้อนหลัง 3 วัน</h4>
+      <div class="thumbs" id="asm-thumbs"></div>
+      <div class="source-line"><span><b>ที่มา:</b> SEAFFGS · ข้อมูลเวลา <span id="asm-issued">--</span></span><span>คลิกที่แผนที่เพื่อเปิดภาพขนาดเต็ม</span></div>
+    </section>
+  </div>
+
+  <button class="btn-back" onclick="showPage('home')"><span class="ms" aria-hidden="true">arrow_back</span> กลับหน้าแรก</button>
+</section>
+
+
+<!-- ======================================================
+     05. LANDSLIDE HAZARD ASSESSMENT
+     ====================================================== -->
+<section id="landslide" class="page">
+  <div class="page-head">
+    <div class="crumbs"><a onclick="showPage('home')">หน้าแรก</a> / การประเมินภัยดินถล่ม</div>
+    <div class="page-title-row h-violet">
+      <span class="page-icon ms" aria-hidden="true">landslide</span>
+      <div>
+        <div class="page-badges"><span class="badge-code">LHA</span><span class="eyebrow">Landslide Hazards Assessment</span></div>
+        <h2>การประเมินภัยดินถล่ม</h2>
+        <p>Landslide Threat Index จาก SEAFFGS</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-layout two-col">
+    <aside class="card side">
+      <h3 class="side-title">เลือกข้อมูล</h3>
+      <div class="field">
+        <label>ระยะเวลาคาดการณ์ / Forecast period</label>
+        <select id="lha-hours" onchange="renderImageProduct('lha')"><option value="24" selected>24 ชั่วโมง</option></select>
+      </div>
+      <div class="info-note"><span class="ms" aria-hidden="true">info</span><span>ใช้ประกอบการเฝ้าระวังในพื้นที่ลาดชันที่มีฝนตกต่อเนื่อง</span></div>
+    </aside>
+
+    <section class="card">
+      <div class="chart-head">
+        <h3 class="panel-title">แผนที่ประเมินพื้นที่เฝ้าระวังดินถล่ม</h3>
+      </div>
+      <p class="chart-desc">ดัชนีเฝ้าระวังดินถล่ม (Landslide Threat Index) ในช่วงเวลาคาดการณ์</p>
+      <div class="map" id="lha-map"><div class="map-message"><strong>กำลังโหลดแผนที่…</strong></div></div>
+      <div class="source-line"><span><b>ที่มา:</b> SEAFFGS · ข้อมูลเวลา <span id="lha-issued">--</span></span><span>คลิกที่แผนที่เพื่อเปิดภาพขนาดเต็ม</span></div>
+    </section>
+  </div>
+
+  <button class="btn-back" onclick="showPage('home')"><span class="ms" aria-hidden="true">arrow_back</span> กลับหน้าแรก</button>
+</section>
+
+
+<!-- ======================================================
+     06. DATA DOWNLOAD
+     ====================================================== -->
+<section id="download" class="page">
+  <div class="page-head">
+    <div class="crumbs"><a onclick="showPage('home')">หน้าแรก</a> / ดาวน์โหลดข้อมูล</div>
+    <div class="page-title-row h-ochre">
+      <span class="page-icon ms" aria-hidden="true">download</span>
+      <div>
+        <div class="page-badges"><span class="badge-code">CSV</span><span class="eyebrow">CSV data</span></div>
+        <h2>ดาวน์โหลดข้อมูล</h2>
+        <p>ดาวน์โหลดข้อมูลสำหรับวิเคราะห์หรือใช้งานต่อ</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="download-list">
+    <div class="download-row h-navy">
+      <span class="dl-icon ms" aria-hidden="true">rainy</span>
+      <div class="dl-text"><h4>ปริมาณฝนรายวัน <span class="badge-code">RAIN</span></h4><p>Daily Rainfall · แผนที่วันล่าสุด ประเทศไทย และกรุงเทพฯ</p></div>
+      <div class="dl-btns">
+        <button class="btn-download" id="dl-rain-th" onclick="saveData(this)" disabled><span class="ms" aria-hidden="true">download</span> ประเทศไทย</button>
+        <button class="btn-download" id="dl-rain-bkk" onclick="saveData(this)" disabled><span class="ms" aria-hidden="true">download</span> กรุงเทพฯ</button>
+      </div>
+    </div>
+    <div class="download-row h-aqua">
+      <span class="dl-icon ms" aria-hidden="true">waves</span>
+      <div class="dl-text"><h4>คาดการณ์ระดับน้ำ <span class="badge-code">WL</span></h4><p>Water Level Forecast · กราฟรายสถานี ดาวน์โหลดได้ที่การ์ดของแต่ละสถานี</p></div>
+      <button class="btn-download" onclick="showPage('waterlevel')"><span class="ms" aria-hidden="true">arrow_forward</span> ไปหน้าระดับน้ำ</button>
+    </div>
+    <div class="download-row h-claret">
+      <span class="dl-icon ms" aria-hidden="true">flood</span>
+      <div class="dl-text"><h4>สรุปความเสี่ยงน้ำท่วมฉับพลันรายอำเภอ <span class="badge-code">FFR</span></h4><p>Flash Flood Risk (FFR) · รายชื่ออำเภอเสี่ยง และแผนที่ 24 ชั่วโมง</p></div>
+      <div class="dl-btns">
+        <button class="btn-download" id="dl-ffr" onclick="saveData(this)" disabled><span class="ms" aria-hidden="true">download</span> CSV</button>
+        <button class="btn-download" id="dl-ffr-img" onclick="saveData(this)" disabled><span class="ms" aria-hidden="true">download</span> PNG</button>
+      </div>
+    </div>
+    <div class="download-row h-rust">
+      <span class="dl-icon ms" aria-hidden="true">speed</span>
+      <div class="dl-text"><h4>ค่า FFG <span class="badge-code">FFG</span></h4><p>Flash Flood Guidance · แผนที่ 6 ชั่วโมงล่าสุด</p></div>
+      <button class="btn-download" id="dl-ffg-img" onclick="saveData(this)" disabled><span class="ms" aria-hidden="true">download</span> PNG</button>
+    </div>
+    <div class="download-row h-green">
+      <span class="dl-icon ms" aria-hidden="true">humidity_percentage</span>
+      <div class="dl-text"><h4>ความชื้นในดินเฉลี่ย <span class="badge-code">ASM</span></h4><p>Average Soil Moisture (ASM) · แผนที่ล่าสุด</p></div>
+      <button class="btn-download" id="dl-asm-img" onclick="saveData(this)" disabled><span class="ms" aria-hidden="true">download</span> PNG</button>
+    </div>
+    <div class="download-row h-violet">
+      <span class="dl-icon ms" aria-hidden="true">landslide</span>
+      <div class="dl-text"><h4>ดัชนีเฝ้าระวังดินถล่ม <span class="badge-code">LHA</span></h4><p>Landslide Threat Index (LHA) · แผนที่ล่าสุด</p></div>
+      <button class="btn-download" id="dl-lha-img" onclick="saveData(this)" disabled><span class="ms" aria-hidden="true">download</span> PNG</button>
+    </div>
+  </div>
+
+  <p class="small-note" id="dl-note">ไฟล์ทั้งหมดเป็นข้อมูลจริงชุดล่าสุด · FFR CSV มีคอลัมน์ จังหวัด, อำเภอ, ความเสี่ยง · ฝน, ระดับน้ำ, FFG, ASM และ LHA มีเฉพาะภาพแผนที่หรือกราฟ</p>
+
+  <button class="btn-back" onclick="showPage('home')"><span class="ms" aria-hidden="true">arrow_back</span> กลับหน้าแรก</button>
+</section>
+
+</div>
+
+<!-- ================= FULL-SIZE VIEWER ================= -->
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+  <div class="viewer-bar">
+    <span class="viewer-title" id="viewer-title"></span>
+    <span class="viewer-count" id="viewer-count"></span>
+    <button id="viewer-prev" aria-label="ก่อนหน้า"><span class="ms" aria-hidden="true">chevron_left</span></button>
+    <button id="viewer-next" aria-label="ถัดไป"><span class="ms" aria-hidden="true">chevron_right</span></button>
+    <button id="viewer-dl"><span class="ms" aria-hidden="true">download</span> PNG</button>
+    <button id="viewer-close" aria-label="ปิด"><span class="ms" aria-hidden="true">close</span> ปิด</button>
+  </div>
+  <div class="viewer-stage" id="viewer-stage"><img id="viewer-img" alt=""></div>
+</div>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer-wrap">
+  <div class="footer-grid">
+    <div class="footer-col footer-about">
+      <div class="brand footer-brand" onclick="showPage('home')">
+        <span class="brand-mark ms" aria-hidden="true">water_drop</span>
+        <span><b>FFGS Thailand</b><small>Flash Flood Guidance System</small></span>
+      </div>
+      <p>ระบบติดตามพื้นที่เสี่ยงภัยน้ำท่วมฉับพลัน · ข้อมูลปริมาณฝน ความชื้นในดิน และแผนที่ประเมินความเสี่ยง</p>
+    </div>
+    <div class="footer-col">
+      <h5>ผลิตภัณฑ์</h5>
+      <a onclick="showPage('rain')">ปริมาณฝนรายวัน</a>
+      <a onclick="showPage('waterlevel')">คาดการณ์ระดับน้ำ</a>
+      <a onclick="showPage('ffr')">พื้นที่เสี่ยงน้ำท่วมฉับพลัน</a>
+      <a onclick="showPage('ffg')">ค่า FFG</a>
+      <a onclick="showPage('soil')">ความชื้นในดิน</a>
+      <a onclick="showPage('landslide')">ดินถล่ม</a>
+    </div>
+    <div class="footer-col">
+      <h5>ข้อมูล</h5>
+      <a onclick="showPage('download')">ดาวน์โหลดข้อมูล CSV</a>
+      <span>เกี่ยวกับระบบ (รอเนื้อหา)</span>
+      <span>ติดต่อหน่วยงาน (รอเนื้อหา)</span>
+    </div>
+  </div>
+  <div class="footer-bottom">Flash Flood Guidance System · Website design demonstration</div>
+</footer>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+<script>
+/* =========================================================
+   LANGUAGE (Thai / English)
+   The page is written in Thai. In English mode every Thai text
+   in the page is swapped for its entry in I18N below; text the
+   script writes uses T(thai, english). Names from the data
+   (provinces, districts) stay in Thai.
+   ========================================================= */
+let LANG = 'th';
+try { if (localStorage.getItem('ffgs-lang') === 'en') LANG = 'en'; } catch (e) {}
+const T = (th, en) => (LANG === 'en' ? en : th);
+const LOC = () => (LANG === 'en' ? 'en-GB' : 'th-TH');   // en-GB: 29 December 2026
+
+const I18N = {
+  'ภาษา / Language': 'Language',
+  'ช่วงคาดการณ์ · จากการออกประกาศเดียวกัน': 'Forecast periods · from the same issue',
+  'ช่วงเวลาฝน · จากการคำนวณรอบเดียวกัน': 'Rainfall durations · from the same run',
+  'อ่านแผนที่': 'Reading the map',
+  'เลือกช่วงเวลาฝน 1, 3 หรือ 6 ชั่วโมง จากแผนที่ขนาดเล็กใต้แผนที่หลัก': 'Pick the 1, 3 or 6-hour duration from the small maps under the main map.',
+  'เลือกวันที่จากแผนที่ขนาดเล็กใต้แผนที่หลัก': 'Pick a date from the small maps under the main map.',
+  // area search and FFR table
+  'ค้นหาพื้นที่': 'Search an area',
+  'พิมพ์ชื่อจังหวัด อำเภอ หรือรหัสสถานี เช่น นราธิวาส': 'Province, district or station code, e.g. นราธิวาส or X.119',
+  'ปิดการค้นหา': 'Close search',
+  'มุมมอง / View': 'View',
+  'CSV ทุกช่วงเวลา': 'CSV, all periods',
+  'คลิกหัวคอลัมน์เพื่อเรียงลำดับ · ช่องค้นหาทางซ้ายใช้กรองตารางได้ · "–" คือไม่อยู่ในระดับเสี่ยง': 'Click a column heading to sort · the search box on the left filters the table · “–” means not at risk',
+  'พิมพ์ชื่อจังหวัดหรืออำเภอเพื่อกรองรายการและตาราง': 'Type a province or district (in Thai) to filter the list and table',
+  // menu
+  'หน้าแรก': 'Home', 'ปริมาณฝน': 'Rainfall', 'ระดับน้ำ': 'Water level', 'เสี่ยงน้ำท่วม': 'Flood risk',
+  'ค่า FFG': 'FFG', 'ความชื้นในดิน': 'Soil moisture', 'ดินถล่ม': 'Landslide', 'ดาวน์โหลดข้อมูล': 'Download data',
+  'คาดการณ์พื้นที่เสี่ยงน้ำท่วมฉับพลัน': 'Flash flood risk forecast',
+  'ค่าความสามารถในการรองรับปริมาณน้ำฝน': 'Flash flood guidance',
+  'การประเมินพื้นที่ดินถล่ม': 'Landslide hazard assessment',
+  // hero and situation card
+  'ระบบติดตามและประเมินพื้นที่เสี่ยงภัยน้ำท่วมฉับพลัน': 'Flash flood monitoring and risk assessment',
+  'ข้อมูลปริมาณฝน ความชื้นในดิน และแผนที่ประเมินความเสี่ยง เพื่อสนับสนุนการเฝ้าระวังและการเตรียมพร้อมรับมือภัยพิบัติ': 'Rainfall, soil moisture and risk maps to support monitoring and disaster preparedness.',
+  'ดูพื้นที่เสี่ยงน้ำท่วมฉับพลัน': 'View flash flood risk areas',
+  'ปริมาณฝนสะสม': 'Rainfall',
+  'สถานการณ์ล่าสุด': 'Latest situation',
+  'กำลังโหลด…': 'Loading…',
+  'ออกประกาศ': 'Issued',
+  '· คาดการณ์ 24 ชั่วโมงข้างหน้า': '· 24-hour forecast',
+  'อำเภอ · สีแดง': 'districts · red', 'อำเภอ · สีส้ม': 'districts · orange', 'อำเภอ · สีเหลือง': 'districts · yellow',
+  'ดูแผนที่ความเสี่ยงรายอำเภอ': 'View district risk map',
+  // key numbers
+  'อำเภอ': 'districts', 'สถานี': 'stations', 'คาดการณ์ระดับน้ำ ·': 'Water level forecast ·', 'ลุ่มน้ำ': 'rivers',
+  'พื้นที่เสี่ยงน้ำท่วมฉับพลัน 24 ชม.': 'Flash flood risk areas, 24 h',
+  'แผนที่ฝนรายวันล่าสุด': 'Latest daily rainfall map',
+  'แผนที่ความชื้นในดินล่าสุด': 'Latest soil moisture map',
+  'ข้อมูลยังไม่ได้รับการปรับปรุง': 'Data has not been updated',
+  'ต้นแบบเชื่อมข้อมูลจริง:': 'Live-data prototype:',
+  'ข้อมูลฝน ระดับน้ำ FFR, FFG, ASM และ LHA ดึงจากสำเนาไฟล์ล่าสุดของเซิร์ฟเวอร์ภายใน (latest.json) · ปรับปรุงไฟล์เมื่อ': 'rainfall, water level, FFR, FFG, ASM and LHA come from the latest copy of the internal server’s files (latest.json) · copied',
+  '· หน้าเว็บตรวจสอบข้อมูลใหม่ทุก 5 นาที': '· the page checks for new data every 5 minutes',
+  // product cards
+  'ข้อมูลและเครื่องมือเฝ้าระวัง': 'Data and monitoring tools',
+  'เลือกหัวข้อที่ต้องการดู · สามารถเพิ่มแผนที่ กราฟ และตารางข้อมูลในแต่ละหน้าได้': 'Choose a topic · each page can hold maps, charts and data tables',
+  'ข้อมูลปริมาณฝน': 'Rainfall data',
+  'ปริมาณฝนรายวัน': 'Daily rainfall',
+  'แผนที่ปริมาณฝนรายวันของประเทศไทยและกรุงเทพมหานคร ย้อนหลัง 3 วัน': 'Daily rainfall maps for Thailand and Bangkok, last 3 days.',
+  'ดูแผนที่ปริมาณฝน': 'View rainfall maps',
+  'กราฟคาดการณ์ระดับน้ำ': 'Water level forecast charts',
+  'คาดการณ์ระดับน้ำ': 'Water level forecast',
+  'ระดับน้ำตรวจวัดและคาดการณ์ล่วงหน้ารายสถานี เทียบกับระดับตลิ่ง ลุ่มน้ำโก-ลก และลุ่มน้ำตาปี': 'Measured and forecast water levels by station, compared with bank level, for the Kolok and Tapi rivers.',
+  'ดูกราฟระดับน้ำ': 'View water level charts',
+  'แผนที่คาดการณ์ความเสี่ยง': 'Risk forecast map',
+  'แผนที่คาดการณ์แสดงระดับความเสี่ยงน้ำท่วมฉับพลัน': 'Forecast map of flash flood risk levels.',
+  'แผนที่คาดการณ์': 'Forecast map',
+  'ค่าความสามารถในการรองรับปริมาณน้ำฝนของพื้นที่': 'Flash flood guidance',
+  'ประเมินความสามารถในการรองรับปริมาณฝนของพื้นที่น้ำล้นตลิ่งหรือน้ำท่วมฉับพลัน': 'How much rain an area can take before rivers overflow or flash floods start.',
+  'ดูค่า FFG': 'View FFG',
+  'แผนที่ความชื้นในดิน': 'Soil moisture map',
+  'ความชื้นในดินเฉลี่ย': 'Average soil moisture',
+  'สภาพความชื้นในดินจากดาวเทียม ใช้ประกอบการประเมินการตอบสนองต่อฝนและความเสี่ยง': 'Satellite soil moisture, used to judge how the ground will respond to rain.',
+  'ดูแผนที่ความชื้นในดิน': 'View soil moisture map',
+  'พื้นที่เฝ้าระวังดินถล่ม': 'Landslide watch areas',
+  'การประเมินภัยดินถล่ม': 'Landslide hazard assessment',
+  'แผนที่ประเมินพื้นที่เฝ้าระวังดินถล่ม โดยใช้ดัชนี (Landslide Threat Index) จาก SEAFFGS': 'Map of landslide watch areas, using the Landslide Threat Index from SEAFFGS.',
+  'ดูแผนที่เฝ้าระวังดินถล่ม': 'View landslide map',
+  // how it works
+  'ข้อมูลแต่ละชุดเชื่อมโยงกันอย่างไร': 'How the data sets connect',
+  'ระบบนำข้อมูลฝนและความชื้นในดินมาประเมินค่าความสามารถในการรองรับฝน แล้วเปรียบเทียบกับฝนคาดการณ์เพื่อบอกระดับความเสี่ยง': 'Rainfall and soil moisture give how much rain an area can take; comparing that with forecast rain gives the risk level.',
+  'ฝนสะสมจากการตรวจวัด และฝนคาดการณ์ในช่วงเวลาข้างหน้า': 'Measured rainfall and forecast rain for the coming hours.',
+  'ดินที่อิ่มน้ำแล้วจะรองรับฝนเพิ่มได้น้อยลง': 'Saturated ground can take less extra rain.',
+  'ค่าความสามารถรองรับฝน': 'Rain the area can take',
+  'ปริมาณฝนที่ทำให้เกิดน้ำล้นตลิ่งในพื้นที่นั้น': 'The rainfall that makes rivers overflow there.',
+  'ระดับความเสี่ยง': 'Risk level',
+  'เปรียบเทียบฝนคาดการณ์กับค่า FFG แล้วแบ่งเป็นสีแดง ส้ม เหลือง': 'Forecast rain compared with FFG, graded red, orange and yellow.',
+  'ดัชนีเฝ้าระวังดินถล่มจาก SEAFFGS': 'Landslide Threat Index from SEAFFGS.',
+  // risk levels
+  'ระดับความเสี่ยงน้ำท่วมฉับพลัน': 'Flash flood risk levels',
+  'ค่า FFR และสีที่ใช้บนแผนที่ · ค่าเกณฑ์เป็นค่าชั่วคราวจากภาพร่างที่ได้รับ': 'FFR values and map colours · thresholds are provisional, from the supplied sketch',
+  'สีแดง · ความเสี่ยงสูง': 'Red · high risk', 'สีส้ม · ความเสี่ยงปานกลาง': 'Orange · medium risk', 'สีเหลือง · ความเสี่ยงต่ำ': 'Yellow · low risk',
+  'คำอธิบายและข้อแนะนำ: รอข้อมูลจากหน่วยงาน': 'Description and advice: awaiting text from the agency',
+  'ดาวน์โหลดข้อมูลไปวิเคราะห์ต่อ': 'Download the data for your own analysis',
+  'รายชื่ออำเภอเสี่ยงน้ำท่วมฉับพลัน (CSV) แผนที่ฝน FFG ความชื้นในดิน ดินถล่ม และกราฟระดับน้ำ (PNG)': 'Flash flood risk districts (CSV), and rainfall, FFG, soil moisture, landslide maps and water level charts (PNG).',
+  'ไปที่หน้าดาวน์โหลด': 'Go to downloads',
+  // shared page parts
+  'เลือกข้อมูล': 'Choose data', 'ค้นหาและเลือกข้อมูล': 'Search and choose data',
+  'ที่มา:': 'Source:', 'คลิกที่แผนที่เพื่อเปิดภาพขนาดเต็ม': 'Click the map to see it full size',
+  'กลับหน้าแรก': 'Back to home', 'กำลังโหลดแผนที่…': 'Loading map…',
+  'แผนที่': 'Map', 'ตาราง': 'Table', 'ค้นหา': 'Search', 'จังหวัด หรือ อำเภอ': 'Province or district',
+  'ค้นหาพื้นที่ / Search location': 'Search location',
+  // rainfall page
+  '/ ปริมาณฝนรายวัน': '/ Daily rainfall',
+  'แผนที่ปริมาณฝนรายวันของประเทศไทยและกรุงเทพมหานคร': 'Daily rainfall maps for Thailand and Bangkok',
+  'พื้นที่ / Area': 'Area', 'ประเทศไทย': 'Thailand', 'กรุงเทพฯ': 'Bangkok', 'วันที่ข้อมูล / Date': 'Date',
+  'ปริมาณฝน (มม.)': 'Rainfall (mm)', 'ฝนหนักมาก': 'Very heavy', 'ฝนหนัก': 'Heavy', 'ฝนปานกลาง': 'Moderate', 'ฝนเล็กน้อย': 'Light',
+  'สีตามแถบสีบนแผนที่ต้นฉบับ · ชื่อระดับฝนเป็นคำอธิบายประกอบ': 'Colours follow the source map’s scale · the rain level names are added for guidance',
+  'ฝนที่ตกต่อเนื่องหลายวันทำให้ดินอิ่มน้ำ และเพิ่มโอกาสเกิดน้ำท่วมฉับพลัน': 'Several days of rain saturate the ground and raise the chance of flash floods.',
+  'แผนที่ปริมาณฝนรายวัน': 'Daily rainfall map', 'ปริมาณฝนสะสมรายวัน (มม.)': 'Daily accumulated rainfall (mm)',
+  'ย้อนหลัง 3 วัน': 'Last 3 days', 'ข้อมูลฝนรายวัน · วันที่': 'Daily rainfall data · date',
+  // water level page
+  '/ คาดการณ์ระดับน้ำ': '/ Water level forecast',
+  'คาดการณ์ระดับน้ำรายสถานี': 'Water level forecast by station',
+  'ระดับน้ำตรวจวัดย้อนหลังและคาดการณ์ล่วงหน้า เทียบกับระดับตลิ่ง': 'Measured and forecast water levels, compared with bank level',
+  'ทั้งหมด': 'All', 'ค่าตรวจวัด': 'Measured', 'ค่าคาดการณ์': 'Forecast', 'ระดับตลิ่ง': 'Bank level', 'ข้อมูล ณ': 'Data as of',
+  'คลิกที่กราฟเพื่อดูขนาดเต็ม · ใช้ปุ่มลูกศรเพื่อเลื่อนดูสถานีถัดไป': 'Click a chart to see it full size · use the arrows to move between stations',
+  'กำลังโหลดกราฟ…': 'Loading charts…',
+  'หน่วยระดับน้ำ ม.รทก. (เมตร เหนือระดับน้ำทะเลปานกลาง) · ถ้าเส้นคาดการณ์ (สีน้ำเงิน) เข้าใกล้เส้นระดับตลิ่ง (สีแดง) ควรติดตามสถานการณ์อย่างใกล้ชิด': 'Water level in m MSL (metres above mean sea level) · if the forecast line (blue) nears the bank level line (red), follow the situation closely. Chart labels are in Thai.',
+  // FFR page
+  '/ คาดการณ์พื้นที่เสี่ยงน้ำท่วมฉับพลัน': '/ Flash flood risk forecast',
+  'คาดการณ์พื้นที่เสี่ยงภัยน้ำท่วมฉับพลัน': 'Flash flood risk forecast',
+  'แผนที่คาดการณ์ระดับความเสี่ยงน้ำท่วมฉับพลันรายอำเภอ': 'Forecast flash flood risk level by district',
+  'Forecast period / ระยะเวลาคาดการณ์': 'Forecast period',
+  '12 ชั่วโมง / 12-hour': '12 hours', '24 ชั่วโมง / 24-hour': '24 hours', '36 ชั่วโมง / 36-hour': '36 hours',
+  'พิมพ์ชื่อจังหวัดหรืออำเภอเพื่อกรองรายการทางขวา': 'Type a province or district (in Thai) to filter the list',
+  'ระดับความเสี่ยง FFR': 'FFR risk levels', 'ดาวน์โหลด CSV': 'Download CSV',
+  'ความเสี่ยงน้ำท่วมฉับพลัน 24 ชั่วโมงข้างหน้า': 'Flash flood risk, next 24 hours',
+  'Forecast information / ข้อมูลคาดการณ์ · ค่า FFR = ปริมาณฝนคาดการณ์ ÷ ค่า FFG': 'Forecast information · FFR = forecast rainfall ÷ FFG',
+  'เวลาออกประกาศ': 'Issue time', 'SEAFFGS · ออกประกาศ': 'SEAFFGS · issued',
+  'สรุปความเสี่ยงรายอำเภอ': 'District risk summary', 'สูง': 'High', 'ปานกลาง': 'Medium', 'ต่ำ': 'Low',
+  'จำนวนอำเภอในแต่ละระดับความเสี่ยง': 'Number of districts at each risk level',
+  'อำเภอที่มีความเสี่ยง': 'Districts at risk', 'ระดับ': 'Level',
+  // FFG, soil moisture, landslide
+  '/ ค่าความสามารถในการรองรับปริมาณน้ำฝน': '/ Flash flood guidance',
+  'ปริมาณฝนที่ทำให้เกิดน้ำล้นตลิ่งหรือน้ำท่วมฉับพลัน': 'The rainfall that causes rivers to overflow or flash floods',
+  'ช่วงเวลา FFG / Duration': 'Duration', '1 ชั่วโมง': '1 hour', '3 ชั่วโมง': '3 hours', '6 ชั่วโมง': '6 hours', '24 ชั่วโมง': '24 hours',
+  'ค่า FFG ยิ่งต่ำ แปลว่าฝนเพียงเล็กน้อยก็อาจทำให้น้ำล้นตลิ่งได้': 'The lower the FFG, the less rain it takes for rivers to overflow.',
+  'แผนที่ค่า FFG 6 ชั่วโมง': '6-hour FFG map',
+  'ปริมาณฝน (มม.) ที่พื้นที่รองรับได้ก่อนเกิดน้ำล้นตลิ่ง': 'Rainfall (mm) an area can take before rivers overflow',
+  'SEAFFGS · ข้อมูลเวลา': 'SEAFFGS · data time',
+  '/ ความชื้นในดินเฉลี่ย': '/ Average soil moisture',
+  'สภาพความชื้นในดินจากดาวเทียม': 'Soil moisture from satellite data',
+  'วันที่ข้อมูล / Data date': 'Data date',
+  'ดินที่ชื้นมากจะดูดซับน้ำฝนได้น้อยลง ทำให้น้ำไหลบ่าเร็วขึ้น': 'Wet ground absorbs less rain, so water runs off faster.',
+  'แผนที่ความชื้นในดินเฉลี่ยของพื้นที่': 'Average soil moisture map',
+  'ค่าความชื้นในดินเฉลี่ยจากข้อมูลดาวเทียม': 'Average soil moisture from satellite data',
+  '/ การประเมินภัยดินถล่ม': '/ Landslide hazard assessment',
+  'Landslide Threat Index จาก SEAFFGS': 'Landslide Threat Index from SEAFFGS',
+  'ระยะเวลาคาดการณ์ / Forecast period': 'Forecast period',
+  'ใช้ประกอบการเฝ้าระวังในพื้นที่ลาดชันที่มีฝนตกต่อเนื่อง': 'Use it to watch steep slopes during prolonged rain.',
+  'แผนที่ประเมินพื้นที่เฝ้าระวังดินถล่ม': 'Landslide watch area map',
+  'ดัชนีเฝ้าระวังดินถล่ม (Landslide Threat Index) ในช่วงเวลาคาดการณ์': 'Landslide Threat Index for the forecast period',
+  // downloads
+  '/ ดาวน์โหลดข้อมูล': '/ Download data',
+  'ดาวน์โหลดข้อมูลสำหรับวิเคราะห์หรือใช้งานต่อ': 'Download data for analysis or other use',
+  'Daily Rainfall · แผนที่วันล่าสุด ประเทศไทย และกรุงเทพฯ': 'Latest daily maps for Thailand and Bangkok',
+  'Water Level Forecast · กราฟรายสถานี ดาวน์โหลดได้ที่การ์ดของแต่ละสถานี': 'Station charts: download each one from its card',
+  'ไปหน้าระดับน้ำ': 'Go to water level',
+  'สรุปความเสี่ยงน้ำท่วมฉับพลันรายอำเภอ': 'Flash flood risk by district',
+  'Flash Flood Risk (FFR) · รายชื่ออำเภอเสี่ยง และแผนที่ 24 ชั่วโมง': 'Districts at risk and the 24-hour map',
+  'Flash Flood Guidance · แผนที่ 6 ชั่วโมงล่าสุด': 'Latest 6-hour map',
+  'Average Soil Moisture (ASM) · แผนที่ล่าสุด': 'Latest map',
+  'ดัชนีเฝ้าระวังดินถล่ม': 'Landslide Threat Index',
+  'Landslide Threat Index (LHA) · แผนที่ล่าสุด': 'Latest map',
+  'ไฟล์ทั้งหมดเป็นข้อมูลจริงชุดล่าสุด · FFR CSV มีคอลัมน์ จังหวัด, อำเภอ, ความเสี่ยง · ฝน, ระดับน้ำ, FFG, ASM และ LHA มีเฉพาะภาพแผนที่หรือกราฟ': 'All files are the latest real data · the FFR CSV has the columns province, district and risk, in Thai · rainfall, water level, FFG, ASM and LHA are map or chart images only',
+  // viewer and footer
+  'ก่อนหน้า': 'Previous', 'ถัดไป': 'Next', 'ปิด': 'Close',
+  'ระบบติดตามพื้นที่เสี่ยงภัยน้ำท่วมฉับพลัน · ข้อมูลปริมาณฝน ความชื้นในดิน และแผนที่ประเมินความเสี่ยง': 'Flash flood monitoring · rainfall, soil moisture and risk maps',
+  'ผลิตภัณฑ์': 'Products', 'พื้นที่เสี่ยงน้ำท่วมฉับพลัน': 'Flash flood risk', 'ข้อมูล': 'Data',
+  'ดาวน์โหลดข้อมูล CSV': 'Download CSV data',
+  'เกี่ยวกับระบบ (รอเนื้อหา)': 'About the system (content to come)',
+  'ติดต่อหน่วยงาน (รอเนื้อหา)': 'Contact (content to come)',
+};
+const I18N_ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+const ORIG = new WeakMap();                              // a text node's Thai original
+
+function swapText(base) {
+  const key = base.replace(/\s+/g, ' ').trim();
+  const en = I18N[key];
+  if (LANG !== 'en' || !en) return base;
+  return base.match(/^\s*/)[0] + en + base.match(/\s*$/)[0];
+}
+
+// translate the page's own (static) text; called at load and on every switch
+function translateStatic() {
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => n.parentElement.closest('script, style, .ms') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+  });
+  for (let n; (n = walk.nextNode());) {
+    let base = ORIG.get(n);
+    if (base === undefined) {
+      if (!/[\u0E00-\u0E7F]/.test(n.nodeValue)) continue;
+      base = n.nodeValue; ORIG.set(n, base);
+    }
+    // an element may carry its own English (data-en) where the same Thai means different things
+    const own = n.parentElement.dataset.en;
+    const v = own && LANG === 'en' ? base.match(/^\s*/)[0] + own + base.match(/\s*$/)[0] : swapText(base);
+    if (n.nodeValue !== v) n.nodeValue = v;
+  }
+  for (const a of I18N_ATTRS) {
+    document.querySelectorAll(`[${a}]`).forEach(el => {
+      const store = 'th' + a.replace(/-./g, m => m[1].toUpperCase());
+      if (!(store in el.dataset)) {
+        if (!/[\u0E00-\u0E7F]/.test(el.getAttribute(a))) return;
+        el.dataset[store] = el.getAttribute(a);
+      }
+      el.setAttribute(a, swapText(el.dataset[store]));
+    });
+  }
+  document.documentElement.lang = LANG;
+  document.title = T('ระบบติดตามพื้นที่เสี่ยงภัยน้ำท่วมฉับพลัน', 'Flash flood monitoring system');
+  document.querySelectorAll('.lang-switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
+}
+
+function setLang(l) {
+  LANG = l === 'en' ? 'en' : 'th';
+  try { localStorage.setItem('ffgs-lang', LANG); } catch (e) {}
+  translateStatic();
+  if (typeof renderAll === 'function') renderAll();      // redraw the parts the script writes
+}
+
+function showPage(pageID) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageID).classList.add('active');
+  document.querySelectorAll('.topnav [data-page]').forEach(a => {
+    a.classList.toggle('active', a.dataset.page === pageID);
+  });
+  if (location.hash !== '#' + pageID) history.replaceState(null, '', '#' + pageID);
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', () => { const p = location.hash.slice(1); if (document.getElementById(p)) showPage(p); });
+window.addEventListener('DOMContentLoaded', () => {
+  const start = location.hash.slice(1);
+  showPage(document.getElementById(start) ? start : 'home');
+});
+
+function selectTime(button) {
+  button.parentElement.querySelectorAll('.time-button').forEach(b => b.classList.remove('active'));
+  button.classList.add('active');
+}
+
+// Map / Table / Chart switcher (visual only in this mockup)
+function selectTab(button) {
+  button.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  button.classList.add('active');
+}
+
+function searchArea(button) {
+  const input = button.closest('aside').querySelector('.search-input');
+  const keyword = input ? input.value.trim() : '';
+  if (!keyword) {
+    alert(T('กรุณาระบุจังหวัดหรืออำเภอ', 'Please enter a province or district.'));
+    return;
+  }
+  alert('Search demonstration: ' + keyword);
+}
+
+function downloadCSV(filename) {
+  const rows = [['Rank', 'District', 'Risk category', 'FFR ratio']];
+  for (let i = 1; i <= 10; i++) rows.push([i, '', '', '']);
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename || 'FFGS_data.csv';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(link.href);
+}
+
+/* =========================================================
+   LIVE DATA
+   latest.json is written by sync/sync_ffgs.py (run inside the
+   TMD network). On the public server, set DATA_BASE to the
+   folder where that output is copied, e.g. 'data/'.
+   ========================================================= */
+const DATA_BASE  = 'data/';
+const REFRESH_MS = 5 * 60 * 1000;          // check for new data every 5 minutes
+const STALE_HOURS = 12;                    // warn if the newest FFR is older than this
+let LIVE = null;
+
+const thDate = iso => new Date(iso).toLocaleString(LOC(), { dateStyle: 'long', timeStyle: 'short' });
+const thTime = iso => new Date(iso).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' });
+const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+const newest = list => list.length ? list[list.length - 1] : null;
+
+/* ---------- downloads ----------
+   On claude.ai a page may not start a download itself: it asks the
+   viewer through the "downloads" capability. Opened anywhere else
+   (local test server, agency web server) a normal link is used.  */
+const inClaude = () => !!(window.claude && typeof window.claude.use === 'function');
+let dlPromise = null;
+function getDownloads() {                             // checked at click time, cached after
+  if (!inClaude()) return Promise.resolve(null);
+  return dlPromise || (dlPromise = window.claude.use('downloads').catch(() => null));
+}
+
+function setFile(btnId, relPath) {
+  const b = document.getElementById(btnId);
+  if (!b) return;
+  if (relPath) { b.dataset.file = relPath; b.disabled = false; }
+  else { delete b.dataset.file; b.disabled = true; }
+}
+
+function toast(msg) {
+  let t = document.getElementById('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+async function saveData(btn) {
+  const rel = btn.dataset.file;
+  if (!rel) return;
+  const url = DATA_BASE + rel, name = rel.split('/').pop();
+  const DL = await getDownloads();
+  if (!DL) {
+    if (inClaude()) {                                 // inside claude.ai but downloads not allowed here
+      toast(T('ดาวน์โหลดไม่ได้ในมุมมองนี้', 'Downloads are not available in this view'));
+      return;
+    }
+    const a = document.createElement('a');            // ordinary website: plain link
+    a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+    return;
+  }
+  btn.disabled = true;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw { message: 'HTTP ' + res.status };
+    await DL.save({ filename: name, data: await res.blob() });
+    toast(T('บันทึกไฟล์แล้ว: ', 'Saved: ') + name);
+  } catch (e) {
+    toast(dlError(e));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+const dlError = e => ({
+  declined: T('ยกเลิกการดาวน์โหลด', 'Download cancelled'),
+  rate_limited: T('มีคำขอดาวน์โหลดค้างอยู่ กรุณาลองใหม่อีกครั้ง', 'Another download is waiting. Please try again.'),
+  host_unavailable: T('แอปนี้บันทึกไฟล์ไม่ได้ กรุณาเปิดหน้านี้ในเบราว์เซอร์หรือคอมพิวเตอร์', 'This app can’t save files. Open the page in a browser or on a computer.'),
+}[e && e.code] || T('ดาวน์โหลดไม่สำเร็จ · ', 'Download failed · ') + ((e && e.message) || ''));
+
+// save a file the page builds itself (e.g. the combined FFR table)
+async function saveText(name, text, btn) {
+  const DL = await getDownloads();
+  if (!DL) {
+    if (inClaude()) { toast(T('ดาวน์โหลดไม่ได้ในมุมมองนี้', 'Downloads are not available in this view')); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+    a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    return;
+  }
+  if (btn) btn.disabled = true;
+  try {
+    await DL.save({ filename: name, data: text });
+    toast(T('บันทึกไฟล์แล้ว: ', 'Saved: ') + name);
+  } catch (e) {
+    toast(dlError(e));
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+/* ---------- full-size viewer ---------- */
+const VW = { items: [], i: 0, back: null };
+const vEl = id => document.getElementById(id);
+
+function openViewer(items, index, returnFocus) {
+  if (!items.length) return;
+  VW.items = items; VW.i = Math.max(0, index); VW.back = returnFocus || null;
+  vEl('viewer').classList.add('open');
+  document.body.classList.add('viewer-on');
+  drawViewer();
+  vEl('viewer-close').focus();
+}
+function drawViewer() {
+  const it = VW.items[VW.i];
+  const im = vEl('viewer-img');
+  im.onload = () => {                                   // wide chart or tall map?
+    vEl('viewer-stage').classList.toggle('wide', im.naturalWidth > im.naturalHeight * 1.5);
+    vEl('viewer-stage').scrollTo(0, 0);
+  };
+  im.src = DATA_BASE + it.file;
+  vEl('viewer-img').alt = it.title;
+  vEl('viewer-title').textContent = it.title;
+  const many = VW.items.length > 1;
+  vEl('viewer-count').textContent = many ? `${VW.i + 1} / ${VW.items.length}` : '';
+  vEl('viewer-prev').hidden = vEl('viewer-next').hidden = !many;
+  vEl('viewer-prev').disabled = VW.i === 0;
+  vEl('viewer-next').disabled = VW.i === VW.items.length - 1;
+  vEl('viewer-dl').dataset.file = it.file;
+  vEl('viewer-stage').scrollTo(0, 0);
+}
+function stepViewer(d) {
+  const n = VW.i + d;
+  if (n < 0 || n >= VW.items.length) return;
+  VW.i = n; drawViewer();
+}
+function closeViewer() {
+  vEl('viewer').classList.remove('open');
+  document.body.classList.remove('viewer-on');
+  if (VW.back) VW.back.focus();
+}
+vEl('viewer-prev').onclick = () => stepViewer(-1);
+vEl('viewer-next').onclick = () => stepViewer(1);
+vEl('viewer-close').onclick = closeViewer;
+vEl('viewer-dl').onclick = () => saveData(vEl('viewer-dl'));
+vEl('viewer').addEventListener('click', e => { if (e.target.id === 'viewer') closeViewer(); });
+document.addEventListener('keydown', e => {
+  if (!vEl('viewer').classList.contains('open')) return;
+  if (e.key === 'Escape') closeViewer();
+  else if (e.key === 'ArrowLeft') stepViewer(-1);
+  else if (e.key === 'ArrowRight') stepViewer(1);
+  else if (e.key === 'Tab') {                         // keep keyboard focus inside the viewer
+    const f = [...vEl('viewer').querySelectorAll('button:not([hidden]):not(:disabled)')];
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }
+    else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }
+  }
+});
+
+function showImage(boxId, relPath, alt, caption) {
+  const box = document.getElementById(boxId);
+  if (!box) return;
+  if (!relPath) {
+    box.classList.remove('has-img');
+    box.innerHTML = '<div class="map-message"><strong>' + T('ไม่มีข้อมูล', 'No data') + '</strong><p>' + T('ยังไม่มีแผนที่สำหรับช่วงเวลานี้', 'There is no map for this time yet.') + '</p></div>';
+    return;
+  }
+  const url = DATA_BASE + relPath;
+  box.classList.add('has-img');
+  box.replaceChildren();
+  const a = document.createElement('button'); a.className = 'wl-open map-open';
+  a.setAttribute('aria-label', T('ดูแผนที่ขนาดเต็ม ', 'View full size: ') + alt);
+  const img = document.createElement('img'); img.src = url; img.alt = alt; img.loading = 'lazy';
+  const zoom = document.createElement('span'); zoom.className = 'ms'; zoom.setAttribute('aria-hidden', 'true'); zoom.textContent = 'zoom_in';
+  a.append(img, zoom);
+  a.onclick = () => openViewer([{ file: relPath, title: caption }], 0, a);
+  const cap = document.createElement('div'); cap.className = 'map-caption';
+  const c1 = document.createElement('span'); c1.textContent = caption;
+  const c2 = document.createElement('button');
+  c2.className = 'btn-download'; c2.dataset.file = relPath;
+  c2.innerHTML = '<span class="ms" aria-hidden="true">download</span> ' + T('ดาวน์โหลดภาพ', 'Download image');
+  c2.onclick = () => saveData(c2);
+  cap.append(c1, c2);
+  box.append(a, cap);
+}
+
+/* ---------- FFR: map, counts, district list ---------- */
+let ffrTime = null;                         // chosen issue time (null = newest)
+let ffrHours = 24;                          // chosen forecast period
+
+// search text: drop "อ." / "จ." / "อำเภอ" / "จังหวัด" so "จ.นราธิวาส" and "นราธิวาส" match alike
+const normQ = s => (s || '').trim().toLowerCase()
+  .replace(/^(อำเภอ|จังหวัด|อ\.|จ\.)\s*/, '').replace(/\s+(อำเภอ|จังหวัด|อ\.|จ\.)\s*/g, ' ');
+const placeMatches = (r, q) => !q || q.split(' ').every(w => r.province.toLowerCase().includes(w) || r.district.toLowerCase().includes(w));
+
+/* ---------- FFR table: every district at risk, 12 / 24 / 36 hours side by side ---------- */
+const LEVEL_RANK = { red: 3, orange: 2, yellow: 1 };
+const plural = (n, word) => n === 1 ? word : word + 's';
+let ffrView = 'map';
+let tvSort = { key: 'risk', dir: -1 };       // default: highest risk first
+
+function setFFRView(v) {
+  ffrView = v;
+  document.getElementById('ffr-map').hidden = v !== 'map';
+  document.getElementById('ffr-tableview').hidden = v !== 'table';
+  document.getElementById('ffr-thumbwrap').hidden = v !== 'map';   // the table already shows every period
+  for (const [id, on] of [['ffr-view-map', v === 'map'], ['ffr-view-table', v === 'table']]) {
+    const b = document.getElementById(id);
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+  }
+}
+
+// one row per district, with its level in each forecast period of the chosen issue time
+function ffrTableRows() {
+  const byPlace = new Map();
+  for (const f of (LIVE.products.ffr || []).filter(x => x.time === ffrTime)) {
+    for (const r of f.districts || []) {
+      const k = r.province + '|' + r.district;
+      if (!byPlace.has(k)) byPlace.set(k, { province: r.province, district: r.district, lv: {} });
+      byPlace.get(k).lv[f.hours] = { level: r.level, risk: r.risk };
+    }
+  }
+  return [...byPlace.values()];
+}
+const rowRank = r => Math.max(0, ...Object.values(r.lv).map(x => LEVEL_RANK[x.level] || 0));
+
+function sortFFRTable(key) {
+  tvSort = { key, dir: tvSort.key === key ? -tvSort.dir : (key === 'province' || key === 'district' ? 1 : -1) };
+  renderFFRTable(normQ(document.getElementById('ffr-search').value));
+}
+
+function levelCell(x) {
+  const td = document.createElement('td');
+  const s = document.createElement('span');
+  if (x) { s.className = 'risk-label r-' + x.level; s.textContent = T(x.risk, RISK_EN[x.level] || x.risk); }
+  else { s.className = 'risk-label r-none'; s.textContent = '–'; s.title = T('ไม่อยู่ในระดับเสี่ยง', 'Not at risk'); }
+  td.append(s);
+  return td;
+}
+
+function renderFFRTable(q) {
+  if (!LIVE) return;
+  const all = ffrTableRows();
+  const rows = all.filter(r => placeMatches(r, q));
+  const { key, dir } = tvSort;
+  const val = r => key === 'province' || key === 'district' ? r[key]
+    : key === 'risk' ? rowRank(r) : (LEVEL_RANK[(r.lv[key] || {}).level] || 0);
+  rows.sort((a, b) => {
+    const A = val(a), B = val(b);
+    const c = typeof A === 'string' ? A.localeCompare(B, 'th') : A - B;
+    return c * dir || rowRank(b) - rowRank(a) || a.province.localeCompare(b.province, 'th') || a.district.localeCompare(b.district, 'th');
+  });
+
+  document.querySelectorAll('#ffr-tableview .sort').forEach(b => {
+    const on = b.dataset.sort === key;
+    b.classList.toggle('on', on);
+    b.closest('th').setAttribute('aria-sort', on ? (dir > 0 ? 'ascending' : 'descending') : 'none');
+  });
+  setText('tv-count', q
+    ? T(`พบ ${rows.length} จาก ${all.length} อำเภอ`, `${rows.length} of ${all.length} ${plural(all.length, 'district')}`)
+    : T(`${all.length} อำเภอที่มีความเสี่ยงในช่วงใดช่วงหนึ่ง`, `${all.length} ${plural(all.length, 'district')} at risk in at least one period`));
+  document.getElementById('tv-csv').disabled = !all.length;
+
+  const body = document.getElementById('tv-body');
+  if (!rows.length) {
+    const tr = document.createElement('tr'); tr.className = 'empty-row';
+    const td = document.createElement('td'); td.colSpan = 5;
+    td.textContent = q ? T('ไม่พบพื้นที่ที่ค้นหา', 'No matching area') : T('ไม่มีอำเภอที่อยู่ในระดับเสี่ยงในการคาดการณ์นี้', 'No districts at risk in this forecast');
+    tr.append(td); body.replaceChildren(tr);
+    return;
+  }
+  body.replaceChildren(...rows.map(r => {
+    const tr = document.createElement('tr');
+    const p = document.createElement('td'); p.textContent = r.province;
+    const d = document.createElement('td'); d.textContent = r.district;
+    tr.append(p, d, levelCell(r.lv[12]), levelCell(r.lv[24]), levelCell(r.lv[36]));
+    return tr;
+  }));
+}
+
+// all three periods in one CSV (UTF-8 with BOM so Excel shows Thai correctly)
+function downloadFFRTable() {
+  const rows = ffrTableRows().sort((a, b) => rowRank(b) - rowRank(a) || a.province.localeCompare(b.province, 'th'));
+  const head = LANG === 'en' ? ['province', 'district', 'risk_12h', 'risk_24h', 'risk_36h']
+                             : ['จังหวัด', 'อำเภอ', 'ความเสี่ยง_12ชม', 'ความเสี่ยง_24ชม', 'ความเสี่ยง_36ชม'];
+  const cell = x => x ? T(x.risk, RISK_EN[x.level] || x.risk) : '';
+  const esc = v => /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v;
+  const csv = [head, ...rows.map(r => [r.province, r.district, cell(r.lv[12]), cell(r.lv[24]), cell(r.lv[36])])]
+    .map(line => line.map(esc).join(',')).join('\r\n');
+  const stamp = (ffrTime || '').slice(0, 16).replace(/[-:T]/g, '');
+  saveText(`ffr_districts_all_periods_${stamp}.csv`, '\ufeff' + csv, document.getElementById('tv-csv'));
+}
+
+function renderFFR() {
+  if (!LIVE) return;
+  const all = LIVE.products.ffr || [];
+  const hours = ffrHours;
+  const times = [...new Set(all.map(x => x.time))].sort();
+
+  // issue-time buttons built from the data
+  const group = document.getElementById('ffr-times');
+  if (!ffrTime || !times.includes(ffrTime)) ffrTime = times[times.length - 1] || null;
+  group.replaceChildren(...times.map(t => {
+    const b = document.createElement('button');
+    b.className = 'time-button' + (t === ffrTime ? ' active' : '');
+    b.textContent = thTime(t);
+    b.title = thDate(t);
+    b.onclick = () => { ffrTime = t; renderFFR(); };
+    return b;
+  }));
+
+  const f = all.find(x => x.time === ffrTime && x.hours === hours);
+  renderThumbs('ffr-thumbs', all.filter(x => x.time === ffrTime).sort((a, b) => a.hours - b.hours).map(x => ({
+    image: x.image, label: T(`${x.hours} ชม. ข้างหน้า`, `next ${x.hours} h`), active: x.hours === hours,
+    pick: () => { ffrHours = x.hours; renderFFR(); },
+  })));
+  setText('ffr-title', T(`ความเสี่ยงน้ำท่วมฉับพลัน ${hours} ชั่วโมงข้างหน้า`, `Flash flood risk, next ${hours} hours`));
+  setText('ffr-issued', f ? thDate(f.time) : '--');
+  showImage('ffr-map', f && f.image, T(`แผนที่ FFR ${hours} ชั่วโมง`, `FFR map, ${hours} hours`), f ? T(`FFR ${hours} ชั่วโมง · ออกประกาศ ${thDate(f.time)}`, `FFR ${hours} hours · issued ${thDate(f.time)}`) : '');
+
+  const counts = (f && f.counts) || {};
+  setText('ffr-red', counts.red ?? '--');
+  setText('ffr-orange', counts.orange ?? '--');
+  setText('ffr-yellow', counts.yellow ?? '--');
+
+  setFile('ffr-csv', f && f.csv);
+
+  const q = normQ(document.getElementById('ffr-search').value);
+  renderFFRTable(q);
+  const rows = ((f && f.districts) || []).filter(r => placeMatches(r, q));
+  const tbody = document.getElementById('ffr-table');
+  if (!rows.length) {
+    const tr = document.createElement('tr'); tr.className = 'empty-row';
+    const td = document.createElement('td'); td.colSpan = 3;
+    td.textContent = q ? T('ไม่พบพื้นที่ที่ค้นหา', 'No matching area') : T('ไม่มีอำเภอที่อยู่ในระดับเสี่ยงในช่วงเวลานี้', 'No districts at risk for this period');
+    tr.append(td); tbody.replaceChildren(tr);
+    return;
+  }
+  tbody.replaceChildren(...rows.map((r, i) => {
+    const tr = document.createElement('tr');
+    const rank = document.createElement('td'); rank.className = 'rank'; rank.textContent = i + 1;
+    const name = document.createElement('td'); name.textContent = T(`อ.${r.district} จ.${r.province}`, `${r.district}, ${r.province}`);
+    const lvl = document.createElement('td');
+    const tag = document.createElement('span'); tag.className = 'risk-label r-' + r.level; tag.textContent = T(r.risk, RISK_EN[r.level] || r.risk);
+    lvl.append(tag); tr.append(rank, name, lvl);
+    return tr;
+  }));
+}
+
+/* ---------- FFG / ASM / LHA: map images ---------- */
+const IMG_PRODUCTS = {
+  ffg: { label: 'FFG', by: 'hours', pick: 6, title: h => T(`แผนที่ค่า FFG ${h} ชั่วโมง`, `${h}-hour FFG map`),
+         thumb: x => T(`${x.hours} ชม.`, `${x.hours} h`) },
+  asm: { label: 'ASM', by: 'time', pick: null,
+         thumb: x => new Date(x.time).toLocaleDateString(LOC(), { day: 'numeric', month: 'short' }) },
+  lha: { label: 'LHA', by: 'hours', pick: 24 },
+};
+
+function renderImageProduct(key) {
+  if (!LIVE) return;
+  const cfg = IMG_PRODUCTS[key];
+  const list = LIVE.products[key] || [];
+  let item, row;
+  if (cfg.by === 'time') {                      // soil moisture: one map per day, newest unless picked
+    row = [...list].sort((a, b) => a.time < b.time ? -1 : 1);
+    if (!row.some(x => x.time === cfg.pick)) cfg.pick = row.length ? row[row.length - 1].time : null;
+    item = row.find(x => x.time === cfg.pick);
+  } else {                                      // FFG / LHA: newest run, one map per period
+    const newestTime = list.length ? list.map(x => x.time).sort().pop() : null;
+    row = list.filter(x => x.time === newestTime).sort((a, b) => a.hours - b.hours);
+    if (!row.some(x => x.hours === cfg.pick) && row.length) cfg.pick = row[row.length - 1].hours;
+    item = row.find(x => x.hours === cfg.pick);
+  }
+  if (cfg.thumb) renderThumbs(key + '-thumbs', row.map(x => ({
+    image: x.image, label: cfg.thumb(x), active: x === item,
+    pick: () => { cfg.pick = cfg.by === 'time' ? x.time : x.hours; renderImageProduct(key); },
+  })));
+  if (cfg.title && item) setText(key + '-title', cfg.title(item.hours));
+  setText(key + '-issued', item ? thDate(item.time) : '--');
+  showImage(key + '-map', item && item.image, T(`แผนที่ ${cfg.label}`, `${cfg.label} map`),
+            item ? T(`${cfg.label} ${item.hours} ชั่วโมง · ${thDate(item.time)}`, `${cfg.label} ${item.hours} h · ${thDate(item.time)}`) : '');
+}
+
+/* ---------- row of small maps under a main map (rainfall, FFR, FFG, soil moisture) ---------- */
+function renderThumbs(id, items) {           // items: [{ image, label, active, pick }]
+  const box = document.getElementById(id);
+  if (!box) return;
+  box.replaceChildren(...items.map(it => {
+    const b = document.createElement('button');
+    b.className = 'thumb' + (it.active ? ' active' : '');
+    b.setAttribute('aria-pressed', !!it.active);
+    const img = document.createElement('img'); img.src = DATA_BASE + it.image; img.alt = ''; img.loading = 'lazy';
+    const t = document.createElement('span'); t.textContent = it.label;
+    b.append(img, t);
+    b.onclick = it.pick;
+    return b;
+  }));
+}
+
+/* ---------- daily rainfall ---------- */
+const thDay = d => new Date(d + 'T00:00:00+07:00').toLocaleDateString(LOC(), { dateStyle: 'long' });
+const thDayShort = d => new Date(d + 'T00:00:00+07:00').toLocaleDateString(LOC(), { day: 'numeric', month: 'short' });
+const RAIN_AREA = { thailand: ['ประเทศไทย', 'Thailand'], bangkok: ['กรุงเทพมหานคร', 'Bangkok'] };
+const areaName = a => T(...RAIN_AREA[a]);
+let rainArea = 'thailand';
+
+function setRainArea(area) {
+  rainArea = area;
+  document.querySelectorAll('#rain-area button').forEach(b => b.classList.toggle('active', b.dataset.area === area));
+  renderRain();
+}
+
+function renderRain() {
+  if (!LIVE) return;
+  const list = (LIVE.products.rain || []).filter(x => x.area === rainArea);
+  const sel = document.getElementById('rain-date');
+  const keep = sel.value;
+  const dates = list.map(x => x.date).sort().reverse();
+  sel.replaceChildren(...dates.map(d => { const o = document.createElement('option'); o.value = d; o.textContent = thDay(d); return o; }));
+  if (dates.includes(keep)) sel.value = keep;
+  const item = list.find(x => x.date === sel.value);
+
+  setText('rain-title', T(`แผนที่ปริมาณฝนรายวัน · ${areaName(rainArea)}`, `Daily rainfall map · ${areaName(rainArea)}`));
+  setText('rain-issued', item ? thDay(item.date) : '--');
+  showImage('rain-map', item && item.image, T(`แผนที่ฝน ${areaName(rainArea)}`, `Rainfall map, ${areaName(rainArea)}`),
+            item ? T(`ฝนรายวัน ${areaName(rainArea)} · ${thDay(item.date)}`, `Daily rainfall, ${areaName(rainArea)} · ${thDay(item.date)}`) : '');
+
+  // 3-day strip: click a day to show it
+  renderThumbs('rain-thumbs', [...list].sort((a, b) => a.date < b.date ? -1 : 1).map(x => ({
+    image: x.image, label: thDayShort(x.date), active: item && x.date === item.date,
+    pick: () => { sel.value = x.date; renderRain(); },
+  })));
+}
+
+/* ---------- water level ---------- */
+const RIVER_TH = { 'Kolok River': 'แม่น้ำโก-ลก', 'Tapi River': 'แม่น้ำตาปี' };
+// English station names: romanised from the Thai, to be checked by the agency
+const STATION_EN = {
+  'X.119':  'Ban Mu No',
+  'X.119A': 'Lantu Bridge',
+  'X.274':  'Ban Buketa',
+  'X.217':  'Ban Khian Sa',
+  'X.37A':  'Ban Yan Din Daeng',
+  'X.5C':   'Ban Tha Kham',
+};
+// where each station is (from the chart titles): [district TH, province TH, district EN, province EN]
+const STATION_PLACE = {
+  'X.119':  ['สุไหงโก-ลก', 'นราธิวาส', 'Su-ngai Kolok', 'Narathiwat'],
+  'X.119A': ['สุไหงโก-ลก', 'นราธิวาส', 'Su-ngai Kolok', 'Narathiwat'],
+  'X.274':  ['แว้ง', 'นราธิวาส', 'Waeng', 'Narathiwat'],
+  'X.217':  ['เคียนซา', 'สุราษฎร์ธานี', 'Khian Sa', 'Surat Thani'],
+  'X.37A':  ['พระแสง', 'สุราษฎร์ธานี', 'Phrasaeng', 'Surat Thani'],
+  'X.5C':   ['พุนพิน', 'สุราษฎร์ธานี', 'Phunphin', 'Surat Thani'],
+};
+const stationPlace = code => {
+  const p = STATION_PLACE[code];
+  return !p ? '' : T(`อ.${p[0]} จ.${p[1]}`, `${p[2]}, ${p[3]}`);
+};
+const stationName = code => LANG === 'en'
+  ? (STATION_EN[code] ? STATION_EN[code] + ' station' : 'Station ' + code)
+  : (STATION_TH[code] ? 'สถานี' + STATION_TH[code] : 'สถานี ' + code);
+// station names (from the agency); a station not listed here shows its ID only
+const STATION_TH = {
+  'X.119':  'บ้านมูโน๊ะ',
+  'X.119A': 'บริเวณสะพานลันตู',
+  'X.274':  'บ้านบูเก๊ะตา',
+  'X.217':  'บ้านเคียนซา',
+  'X.37A':  'บ้านย่านดินแดง',
+  'X.5C':   'บ้านท่าข้าม',
+};
+let wlRiver = '';                                     // '' = all rivers
+
+function renderWL() {
+  if (!LIVE) return;
+  const all = LIVE.products.waterlevel || [];
+  const rivers = [...new Set(all.map(x => x.river))];
+  const name = r => T(RIVER_TH[r] || r || 'ไม่ระบุลุ่มน้ำ', r || 'River not given');
+
+  const tabs = document.getElementById('wl-rivers');
+  tabs.replaceChildren(...['', ...rivers].map(r => {
+    const b = document.createElement('button');
+    b.className = r === wlRiver ? 'active' : '';
+    b.textContent = r ? name(r) : T('ทั้งหมด', 'All');
+    b.onclick = () => { wlRiver = r; renderWL(); };
+    return b;
+  }));
+
+  const dates = all.map(x => x.date).sort();
+  setText('wl-issued', dates.length ? thDay(dates[dates.length - 1]) : '--');
+
+  const box = document.getElementById('wl-groups');
+  if (!all.length) { box.innerHTML = '<p class="small-note">' + T('ยังไม่มีกราฟระดับน้ำ', 'No water level charts yet') + '</p>'; return; }
+  box.replaceChildren(...rivers.filter(r => !wlRiver || r === wlRiver).map(r => {
+    const stations = all.filter(x => x.river === r);
+    const g = document.createElement('section'); g.className = 'wl-group';
+    const h = document.createElement('h3');
+    h.textContent = name(r) + ' ';
+    const s = document.createElement('small'); s.textContent = T(`${r} · ${stations.length} สถานี`, `${stations.length} stations`);
+    h.append(s);
+    const grid = document.createElement('div'); grid.className = 'wl-grid';
+    grid.append(...stations.map(st => {
+      const card = document.createElement('article'); card.className = 'wl-card';
+      const head = document.createElement('div'); head.className = 'wl-card-head';
+      const badge = document.createElement('span'); badge.className = 'badge-code'; badge.textContent = st.station;
+      const t = document.createElement('b'); t.textContent = stationName(st.station);
+      card.id = 'wl-' + st.station.replace(/\W/g, '');
+      if (stationPlace(st.station)) {
+        const pl = document.createElement('small'); pl.className = 'wl-place'; pl.textContent = stationPlace(st.station);
+        t.append(pl);
+      }
+      const dl = document.createElement('button'); dl.className = 'btn-download'; dl.dataset.file = st.image;
+      dl.innerHTML = '<span class="ms" aria-hidden="true">download</span> PNG';
+      dl.onclick = () => saveData(dl);
+      head.append(badge, t, dl);
+      const label = `${st.station} ${stationName(st.station)} · ${name(r)}`;
+      const open = document.createElement('button'); open.className = 'wl-open';
+      open.setAttribute('aria-label', T('ดูกราฟขนาดเต็ม ', 'View chart full size: ') + label);
+      const img = document.createElement('img'); img.src = DATA_BASE + st.image; img.loading = 'lazy';
+      img.alt = T(`กราฟคาดการณ์ระดับน้ำ ${label}`, `Water level forecast chart, ${label}`);
+      const zoom = document.createElement('span'); zoom.className = 'ms'; zoom.setAttribute('aria-hidden', 'true'); zoom.textContent = 'zoom_in';
+      open.append(img, zoom);
+      // the viewer steps through every station currently on screen, in order
+      open.onclick = () => {
+        const shown = all.filter(x => !wlRiver || x.river === wlRiver);
+        openViewer(shown.map(x => ({ file: x.image, title: `${x.station} ${stationName(x.station)} · ${name(x.river)}` })),
+                   shown.indexOf(st), open);
+      };
+      card.append(head, open);
+      return card;
+    }));
+    g.append(h, grid);
+    return g;
+  }));
+}
+
+/* ---------- area search (top bar) ----------
+   One box for the whole site: districts at risk (FFR, all three periods)
+   and water level stations. District names exist in Thai only.        */
+function toggleSearch(open) {
+  const panel = document.getElementById('search-panel');
+  const btn = document.getElementById('search-open');
+  const show = open === undefined ? panel.hidden : open;
+  panel.hidden = !show;
+  btn.setAttribute('aria-expanded', show);
+  if (show) { renderSearch(); document.getElementById('gsearch').focus(); }
+  else btn.focus();
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !document.getElementById('search-panel').hidden
+      && !document.getElementById('viewer').classList.contains('open')) toggleSearch(false);
+});
+
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+function goFFR(query) {
+  toggleSearch(false);
+  showPage('ffr');
+  document.getElementById('ffr-search').value = query;
+  setFFRView('table');
+  renderFFR();
+}
+function goStation(st) {
+  toggleSearch(false);
+  showPage('waterlevel');
+  wlRiver = st.river; renderWL();
+  const card = document.getElementById('wl-' + st.station.replace(/\W/g, ''));
+  if (card) {
+    card.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    card.classList.add('flash'); setTimeout(() => card.classList.remove('flash'), 2000);
+    const open = card.querySelector('.wl-open'); if (open) open.focus({ preventScroll: true });
+  }
+}
+
+function stationMatches(st, q) {
+  if (!q) return false;
+  const p = STATION_PLACE[st.station] || [];
+  const hay = [st.station, st.station.replace('.', ''), STATION_TH[st.station], STATION_EN[st.station], st.river, RIVER_TH[st.river], ...p]
+    .filter(Boolean).join(' ').toLowerCase();
+  return q.split(' ').every(w => hay.includes(w));
+}
+
+function renderSearch() {
+  const box = document.getElementById('gresults');
+  if (!LIVE) { box.replaceChildren(el('p', 'sr-hint', T('กำลังโหลดข้อมูล…', 'Loading data…'))); return; }
+  const q = normQ(document.getElementById('gsearch').value);
+  const places = ffrTableRows();
+  const stations = LIVE.products.waterlevel || [];
+
+  if (!q) {                                           // empty box: a hint and quick picks
+    const provs = new Map();
+    places.forEach(r => provs.set(r.province, r.province));
+    Object.values(STATION_PLACE).forEach(p => provs.set(p[1], T(p[1], p[3])));
+    const hint = el('div');
+    hint.append(el('p', 'sr-hint', T('ค้นหาจากชื่อจังหวัด อำเภอ ชื่อสถานี หรือรหัสสถานี (เช่น X.119) เพื่อดูระดับความเสี่ยงน้ำท่วมฉับพลันทั้ง 3 ช่วงเวลา และสถานีวัดระดับน้ำในพื้นที่',
+                                       'Search by province, district, station name or code (e.g. X.119) to see flash flood risk for all three periods and the water level stations there. District names are in Thai.')));
+    const chips = el('div', 'sr-chips');
+    for (const [th, label] of provs) {
+      const c = el('button', 'sr-chip', label);
+      c.onclick = () => { const i = document.getElementById('gsearch'); i.value = th; renderSearch(); i.focus(); };
+      chips.append(c);
+    }
+    hint.append(chips);
+    box.replaceChildren(hint);
+    return;
+  }
+
+  const groups = [];
+  const hits = places.filter(r => placeMatches(r, q)).sort((a, b) => rowRank(b) - rowRank(a));
+  if (hits.length) {
+    const g = el('section', 'sr-group');
+    const h = el('h4'); h.append(Object.assign(el('span', 'ms', 'flood'), { ariaHidden: 'true' }), T('พื้นที่เสี่ยงน้ำท่วมฉับพลัน', 'Flash flood risk areas'));
+    const list = el('div', 'sr-list');
+    // whole province first, when the words match a province
+    const provHit = [...new Set(hits.map(r => r.province))].filter(p => q.split(' ').every(w => p.toLowerCase().includes(w)));
+    for (const p of provHit) {
+      const n = places.filter(r => r.province === p).length;
+      const b = el('button', 'sr-item');
+      const name = el('span', 'sr-name', T(`จ.${p} ทั้งจังหวัด`, `${p} (whole province)`));
+      name.append(el('small', '', T(`${n} อำเภอที่มีความเสี่ยง · ดูในตาราง`, `${n} ${plural(n, 'district')} at risk · view in table`)));
+      b.append(name, Object.assign(el('span', 'ms', 'arrow_forward'), { ariaHidden: 'true' }));
+      b.onclick = () => goFFR(p);
+      list.append(b);
+    }
+    for (const r of hits.slice(0, 8)) {
+      const b = el('button', 'sr-item');
+      b.append(el('span', 'sr-name', T(`อ.${r.district} จ.${r.province}`, `${r.district}, ${r.province}`)));
+      const lv = el('span', 'sr-levels');
+      for (const hrs of [12, 24, 36]) {
+        lv.append(el('span', 'h', T(`${hrs} ชม.`, `${hrs} h`)));
+        const x = r.lv[hrs];
+        lv.append(x ? el('span', 'risk-label r-' + x.level, T(x.risk, RISK_EN[x.level] || x.risk)) : el('span', 'risk-label r-none', '–'));
+      }
+      b.append(lv);
+      b.onclick = () => goFFR(r.district);
+      list.append(b);
+    }
+    if (hits.length > 8) list.append(el('p', 'sr-hint', T(`และอีก ${hits.length - 8} อำเภอ · เปิดตาราง FFR เพื่อดูทั้งหมด`, `and ${hits.length - 8} more · open the FFR table to see all`)));
+    g.append(h, list);
+    groups.push(g);
+  }
+
+  const st = stations.filter(s => stationMatches(s, q));
+  if (st.length) {
+    const g = el('section', 'sr-group');
+    const h = el('h4'); h.append(Object.assign(el('span', 'ms', 'waves'), { ariaHidden: 'true' }), T('สถานีวัดระดับน้ำ', 'Water level stations'));
+    const list = el('div', 'sr-list');
+    for (const s of st) {
+      const b = el('button', 'sr-item');
+      const name = el('span', 'sr-name', `${s.station} · ${stationName(s.station)}`);
+      name.append(el('small', '', [stationPlace(s.station), T(RIVER_TH[s.river] || s.river, s.river)].filter(Boolean).join(' · ')));
+      b.append(name, el('span', 'sr-levels', T('ดูกราฟ', 'View chart')), Object.assign(el('span', 'ms', 'arrow_forward'), { ariaHidden: 'true' }));
+      b.onclick = () => goStation(s);
+      list.append(b);
+    }
+    g.append(h, list);
+    groups.push(g);
+  }
+
+  if (!groups.length) {
+    groups.push(el('p', 'sr-hint', T(
+      'ไม่พบผลลัพธ์ · ในการคาดการณ์ล่าสุดไม่มีอำเภอนี้อยู่ในระดับเสี่ยง และไม่มีสถานีวัดระดับน้ำที่ตรงกับคำค้น',
+      'No results · this area is not at risk in the latest forecast and no water level station matches. District names are searched in Thai.')));
+  }
+  box.replaceChildren(...groups);
+}
+
+/* ---------- home page ---------- */
+function renderHome() {
+  const f24 = newest((LIVE.products.ffr || []).filter(x => x.hours === 24));
+  const c = (f24 && f24.counts) || {};
+  setText('home-issued', f24 ? new Date(f24.time).toLocaleString(LOC(), { dateStyle: 'medium', timeStyle: 'short' }) : '--');
+  setText('home-red', c.red ?? '--');
+  setText('home-orange', c.orange ?? '--');
+  setText('home-yellow', c.yellow ?? '--');
+  setText('stat-ffr', f24 ? (c.red || 0) + (c.orange || 0) + (c.yellow || 0) : '--');
+  setText('sync-time', thDate(LIVE.updated));
+  // download page: newest file of each product
+  const P = LIVE.products;
+  setFile('dl-ffr', f24 && f24.csv);
+  setFile('dl-ffr-img', f24 && f24.image);
+  const g6 = newest((P.ffg || []).filter(x => x.hours === 6));
+  setFile('dl-ffg-img', g6 && g6.image);
+  const a1 = newest(P.asm || []); setFile('dl-asm-img', a1 && a1.image);
+  const l1 = newest(P.lha || []); setFile('dl-lha-img', l1 && l1.image);
+  const rainNewest = area => newest((P.rain || []).filter(x => x.area === area));
+  const rTh = rainNewest('thailand'), rBkk = rainNewest('bangkok');
+  setFile('dl-rain-th', rTh && rTh.image);
+  setFile('dl-rain-bkk', rBkk && rBkk.image);
+
+  // key-number tiles
+  const wl = P.waterlevel || [];
+  setText('stat-wl', wl.length || '--');
+  setText('stat-wl-rivers', new Set(wl.map(x => x.river)).size || '--');
+  setText('stat-rain', rTh ? thDayShort(rTh.date) : '--');
+  setText('stat-asm', a1 ? new Date(a1.time).toLocaleDateString(LOC(), { day: 'numeric', month: 'short' }) : '--');
+
+  // freshness: is the newest forecast older than expected?
+  const dot = document.getElementById('live-dot');
+  const ageH = f24 ? (Date.now() - new Date(f24.time)) / 36e5 : Infinity;
+  const stale = ageH > STALE_HOURS;
+  document.body.classList.toggle('data-stale', stale);
+  dot.className = 'live-dot' + (stale ? ' stale' : '');
+  dot.textContent = stale ? T('ข้อมูลอาจไม่เป็นปัจจุบัน', 'Data may be out of date') : T('ข้อมูลล่าสุด', 'Latest data');
+  if (stale) setText('stale-text', T(`ข้อมูล FFR ล่าสุดออกเมื่อ ${f24 ? thDate(f24.time) : '--'} ซึ่งเก่ากว่า ${STALE_HOURS} ชั่วโมง`,
+                                     `The latest FFR was issued ${f24 ? thDate(f24.time) : '--'}, more than ${STALE_HOURS} hours ago`));
+}
+
+const RISK_EN = { red: 'High', orange: 'Medium', yellow: 'Low' };
+
+function renderAll() {
+  if (!LIVE) return;
+  renderHome();
+  renderRain();
+  renderWL();
+  renderFFR();
+  Object.keys(IMG_PRODUCTS).forEach(renderImageProduct);
+  if (!document.getElementById('search-panel').hidden) renderSearch();
+}
+
+async function refreshLive() {
+  try {
+    const res = await fetch(DATA_BASE + 'latest.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (LIVE && data.updated === LIVE.updated) return;   // nothing new
+    LIVE = data;
+    document.body.classList.remove('data-off');
+    renderAll();
+  } catch (err) {
+    console.warn('Could not load latest.json:', err);
+    document.body.classList.add('data-off');             // keep what is shown, warn the user
+    const dot = document.getElementById('live-dot');
+    dot.className = 'live-dot off';
+    dot.textContent = T('เชื่อมต่อข้อมูลไม่ได้', 'Can’t load data');
+    setText('stale-text', T('ไม่สามารถโหลดข้อมูลล่าสุดได้ · ข้อมูลที่แสดงอาจไม่เป็นปัจจุบัน', 'The latest data could not be loaded · what is shown may be out of date'));
+  }
+}
+
+translateStatic();                                   // apply the saved language before data arrives
+refreshLive();
+setInterval(refreshLive, REFRESH_MS);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshLive(); });
+</script>
+
+</body>
+</html>
