@@ -1,12 +1,12 @@
 {
-  "updated": "2026-12-29T14:27:07+07:00",
+  "updated": "2026-12-30T12:57:42+07:00",
   "products": {
     "ffr": [
       {
-        "time": "2026-12-29T07:00+07:00",
+        "time": "2026-12-30T07:00+07:00",
         "hours": 12,
-        "image": "media/ffr/ffr_20261229_0000_h12.png",
-        "csv": "media/ffr_area/ffr_data_20261229-0000_12.csv",
+        "image": "media/ffr/ffr_20261230_0000_h12.png",
+        "csv": "media/ffr_area/ffr_data_20261230-0000_12.csv",
         "counts": {
           "red": 0,
           "orange": 0,
@@ -15,10 +15,10 @@
         "districts": []
       },
       {
-        "time": "2026-12-29T07:00+07:00",
+        "time": "2026-12-30T07:00+07:00",
         "hours": 24,
-        "image": "media/ffr/ffr_20261229_0000_h24.png",
-        "csv": "media/ffr_area/ffr_data_20261229-0000_24.csv",
+        "image": "media/ffr/ffr_20261230_0000_h24.png",
+        "csv": "media/ffr_area/ffr_data_20261230-0000_24.csv",
         "counts": {
           "red": 0,
           "orange": 0,
@@ -27,67 +27,60 @@
         "districts": []
       },
       {
-        "time": "2026-12-29T07:00+07:00",
+        "time": "2026-12-30T07:00+07:00",
         "hours": 36,
-        "image": "media/ffr/ffr_20261229_0000_h36.png",
-        "csv": "media/ffr_area/ffr_data_20261229-0000_36.csv",
+        "image": "media/ffr/ffr_20261230_0000_h36.png",
+        "csv": "media/ffr_area/ffr_data_20261230-0000_36.csv",
         "counts": {
           "red": 0,
           "orange": 0,
-          "yellow": 1
+          "yellow": 0
         },
-        "districts": [
-          {
-            "province": "นราธิวาส",
-            "district": "จะแนะ",
-            "risk": "ต่ำ",
-            "level": "yellow"
-          }
-        ]
+        "districts": []
       }
     ],
     "ffg": [
       {
-        "time": "2026-12-29T13:00+07:00",
+        "time": "2026-12-30T11:00+07:00",
         "hours": 1,
-        "image": "media/ffg/ffg_20261229_0600_h01.png"
+        "image": "media/ffg/ffg_20261230_0400_h01.png"
       },
       {
-        "time": "2026-12-29T13:00+07:00",
+        "time": "2026-12-30T11:00+07:00",
         "hours": 3,
-        "image": "media/ffg/ffg_20261229_0600_h03.png"
+        "image": "media/ffg/ffg_20261230_0400_h03.png"
       },
       {
-        "time": "2026-12-29T13:00+07:00",
+        "time": "2026-12-30T11:00+07:00",
         "hours": 6,
-        "image": "media/ffg/ffg_20261229_0600_h06.png"
+        "image": "media/ffg/ffg_20261230_0400_h06.png"
       }
     ],
     "lha": [
       {
-        "time": "2026-12-29T07:00+07:00",
+        "time": "2026-12-30T07:00+07:00",
         "hours": 24,
-        "image": "media/lha/lha_20261229_0000_h24.png"
+        "image": "media/lha/lha_20261230_0000_h24.png"
       }
     ],
     "asm": [
       {
-        "time": "2026-12-28T13:00+07:00",
+        "time": "2026-12-28T11:00+07:00",
         "hours": 1,
-        "image": "media/asm/asm_20261228_0600_h01.png"
+        "image": "media/asm/asm_20261228_0400_h01.png"
       },
       {
-        "time": "2026-12-29T13:00+07:00",
+        "time": "2026-12-29T11:00+07:00",
         "hours": 1,
-        "image": "media/asm/asm_20261229_0600_h01.png"
+        "image": "media/asm/asm_20261229_0400_h01.png"
+      },
+      {
+        "time": "2026-12-30T11:00+07:00",
+        "hours": 1,
+        "image": "media/asm/asm_20261230_0400_h01.png"
       }
     ],
     "rain": [
-      {
-        "area": "bangkok",
-        "date": "2026-12-26",
-        "image": "media/rain/BKK_20261226.png"
-      },
       {
         "area": "bangkok",
         "date": "2026-12-27",
@@ -99,9 +92,9 @@
         "image": "media/rain/BKK_20261228.png"
       },
       {
-        "area": "thailand",
-        "date": "2026-12-26",
-        "image": "media/rain/Rainfall_20261226.png"
+        "area": "bangkok",
+        "date": "2026-12-29",
+        "image": "media/rain/BKK_20261229.png"
       },
       {
         "area": "thailand",
@@ -112,44 +105,49 @@
         "area": "thailand",
         "date": "2026-12-28",
         "image": "media/rain/Rainfall_20261228.png"
+      },
+      {
+        "area": "thailand",
+        "date": "2026-12-29",
+        "image": "media/rain/Rainfall_20261229.png"
       }
     ],
     "waterlevel": [
       {
         "river": "Kolok River",
         "station": "X.119",
-        "date": "2026-12-29",
-        "image": "media/waterlevel/20261229_X-119.png"
+        "date": "2026-12-30",
+        "image": "media/waterlevel/20261230_X-119.png"
       },
       {
         "river": "Kolok River",
         "station": "X.119A",
-        "date": "2026-12-29",
-        "image": "media/waterlevel/20261229_X-119A.png"
+        "date": "2026-12-30",
+        "image": "media/waterlevel/20261230_X-119A.png"
       },
       {
         "river": "Kolok River",
         "station": "X.274",
-        "date": "2026-12-29",
-        "image": "media/waterlevel/20261229_X-274.png"
+        "date": "2026-12-30",
+        "image": "media/waterlevel/20261230_X-274.png"
       },
       {
         "river": "Tapi River",
         "station": "X.217",
-        "date": "2026-12-29",
-        "image": "media/waterlevel/20261229_X-217.png"
+        "date": "2026-12-30",
+        "image": "media/waterlevel/20261230_X-217.png"
       },
       {
         "river": "Tapi River",
         "station": "X.37A",
-        "date": "2026-12-29",
-        "image": "media/waterlevel/20261229_X-37A.png"
+        "date": "2026-12-30",
+        "image": "media/waterlevel/20261230_X-37A.png"
       },
       {
         "river": "Tapi River",
         "station": "X.5C",
-        "date": "2026-12-29",
-        "image": "media/waterlevel/20261229_X-5C.png"
+        "date": "2026-12-30",
+        "image": "media/waterlevel/20261230_X-5C.png"
       }
     ]
   }

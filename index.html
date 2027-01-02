@@ -6,8 +6,8 @@
 <title>ระบบติดตามพื้นที่เสี่ยงภัยน้ำท่วมฉับพลัน</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Inter (Netlify style stand-in) + IBM Plex Sans Thai for Thai text + JetBrains Mono for numbers/labels -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<!-- IBM Plex Sans Thai for Thai and English text + JetBrains Mono for small labels, codes and times -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <!-- Material Symbols (Outlined): only the icons this page uses -->
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0&icon_names=arrow_back,arrow_forward,chevron_left,chevron_right,close,download,flood,humidity_percentage,info,landslide,rainy,schedule,search,speed,water_drop,waves,zoom_in&display=block" rel="stylesheet">
 
@@ -24,9 +24,9 @@
   --shadow: 0 10px 20px -5px rgba(19,22,25,.06);
   --shadow-lift: 0 16px 30px -10px rgba(19,22,25,.16);
 
-  --risk-red: #d94841; --risk-orange: #ed922f; --risk-yellow: #f1cf4a;
+  --risk-red: #c93a33; --risk-orange: #ed922f; --risk-yellow: #f1cf4a;
 
-  --sans: 'Inter', 'IBM Plex Sans Thai', system-ui, sans-serif;
+  --sans: 'IBM Plex Sans Thai', system-ui, sans-serif;
   --mono: 'JetBrains Mono', Menlo, monospace;
 }
 
@@ -146,10 +146,19 @@ html[lang="en"] .module-eng { display: none; }
 .live-dot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--action); box-shadow: 0 0 0 3px rgba(1,212,229,.25); }
 .status-time { display: flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--muted); margin: 10px 0 16px; }
 .status-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.lvl { background: var(--bg); border-radius: 14px; padding: 12px 10px; border-top: 4px solid var(--c); }
-.lvl strong { display: block; font-size: 1.7rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
-.lvl span { font-size: .74rem; color: var(--muted); }
-.lvl-red { --c: var(--risk-red); } .lvl-orange { --c: var(--risk-orange); } .lvl-yellow { --c: var(--risk-yellow); }
+/* full colour = at least one district at this level; pale = none; grey = no data */
+.lvl { background: var(--c); color: var(--ink, var(--text)); border-radius: 14px; padding: 14px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.lvl.zero { background: var(--pale); color: #4a4640; }
+.lvl.nodata { background: var(--hover); color: var(--caption); }
+.status-cap { font-size: .84rem; font-weight: 500; margin-bottom: 8px; }
+.status-36 { margin-top: 10px; width: 100%; display: flex; align-items: center; gap: 8px; text-align: left; background: #fff; border: 1.5px solid var(--c36); border-radius: 12px; padding: 9px 12px; font: 500 .84rem/1.4 var(--sans); color: var(--text); cursor: pointer; }
+.status-36:hover { background: var(--bg); }
+.status-36 i { width: 12px; height: 12px; border-radius: 50%; background: var(--c36); flex-shrink: 0; }
+.status-36 .ms { margin-left: auto; }
+.status-36[hidden] { display: none; }
+.lvl strong { display: block; font-size: 2.2rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+.lvl span { font-size: .8rem; font-weight: 500; line-height: 1.35; }
+.lvl-red { --c: #c93a33; --ink: #fff; --pale: #f4a9b8; } .lvl-orange { --c: var(--risk-orange); --pale: #ffc078; } .lvl-yellow { --c: var(--risk-yellow); --pale: #f9fcb0; }
 .status-link {
   margin-top: 16px; width: 100%; display: flex; align-items: center; justify-content: space-between;
   background: var(--hover); border: 0; border-radius: 12px; padding: 11px 14px; font: 500 .88rem var(--sans); color: var(--text); cursor: pointer;
@@ -263,6 +272,20 @@ select:focus, input:focus { outline: 2px solid var(--text); outline-offset: 0; }
 
 .product-layout { display: grid; grid-template-columns: 260px minmax(350px, 1fr) 300px; gap: 20px; align-items: start; }
 .product-layout.two-col { grid-template-columns: 260px minmax(350px, 1fr); }
+/* FFR table view: the full table gets the width, the right side only the counts */
+@media (min-width: 1101px) { .product-layout.table-view { grid-template-columns: 240px minmax(350px, 1fr) 250px; } }
+.sum-all th, .sum-all td { text-align: center; padding: 8px 2px; }
+.sum-all th { letter-spacing: 0; }
+.sum-all { table-layout: fixed; }
+.sum-all th { padding: 0 0 10px; font-family: var(--sans); font-size: .8rem; font-weight: 600; text-transform: none; color: var(--text); vertical-align: bottom; }
+.sum-all th:first-child { width: 25%; }
+.sum-all th i { display: block; width: 26px; height: 26px; border-radius: 50%; margin: 0 auto 6px; }
+.sum-all .none { color: #7d786e; font-weight: 500; }
+.summary-box .none { color: #7d786e; }
+.sum-all th:first-child, .sum-all td:first-child { text-align: left; white-space: nowrap; }
+.sum-all td { font-size: 1.15rem; font-weight: 600; }
+.sum-all td:first-child { font-size: .86rem; font-weight: 500; color: var(--muted); }
+.summary-grid[hidden], .sum-all[hidden], #ffr-list[hidden] { display: none; }
 .chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .chart-head .panel-title { margin-bottom: 0; font-size: 1.35rem; }
 .chart-desc { color: var(--muted); font-size: .9rem; margin: 4px 0 14px; }
@@ -362,7 +385,24 @@ body.viewer-on { overflow: hidden; }
 /* FFR table view */
 .ffr-tableview { border: 1px solid var(--border); border-radius: 16px; padding: 14px; background: #fff; }
 .tv-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: .86rem; color: var(--muted); }
-.tv-scroll { overflow-x: auto; }
+/* long lists scroll inside the box, with the column headings always visible */
+.tv-scroll { overflow: auto; max-height: min(560px, 70vh); }
+.tv-scroll:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.tv thead th { position: sticky; top: 0; z-index: 1; background: #fff; box-shadow: inset 0 -1px 0 var(--border); }
+.more-note { font-size: .84rem; color: var(--muted); margin: 12px 0 10px; }
+.more-note b { color: var(--text); font-weight: 600; }
+#ffr-more[hidden] { display: none; }
+/* phones: all three periods fit without scrolling sideways */
+@media (max-width: 600px) {
+  #ffr .product-layout > section { padding: 16px 12px; }
+  #ffr .ffr-tableview { padding: 12px 8px; }
+  .tv-scroll .tv { min-width: 0; table-layout: fixed; font-size: .73rem; overflow-wrap: break-word; }
+  .tv-scroll .tv th:nth-child(1) { width: 27%; } .tv-scroll .tv th:nth-child(2) { width: 24%; }
+  .tv-scroll .tv td { padding: 9px 2px; }
+  .tv-scroll .tv .sort { padding: 6px 2px; font-size: .62rem; letter-spacing: 0; gap: 1px; }
+  .tv-scroll .tv .risk-label { padding: 2px 4px; font-size: .65rem; }
+  .tv-scroll .tv .risk-label::before { display: none; }
+}
 .tv { width: 100%; min-width: 460px; }
 .tv th { padding: 0; }
 .tv .sort { display: inline-flex; align-items: center; gap: 4px; width: 100%; min-height: 40px; padding: 6px; background: none; border: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; text-align: left; }
@@ -383,9 +423,9 @@ body.data-stale .stale-banner, body.data-off .stale-banner { display: flex; }
 
 .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
 .summary-box { background: var(--bg); border-radius: 14px; padding: 14px 6px 12px; text-align: center; }
-.summary-box i { display: block; width: 10px; height: 10px; border-radius: 50%; margin: 0 auto 6px; }
+.summary-box i { display: block; width: 26px; height: 26px; border-radius: 50%; margin: 0 auto 6px; }
 .summary-box strong { display: block; font-size: 1.8rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
-.summary-box span { font-family: var(--mono); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--caption); }
+.summary-box span { font-size: .8rem; font-weight: 500; color: var(--muted); }
 
 table { width: 100%; border-collapse: collapse; font-size: .86rem; }
 th { text-align: left; font-family: var(--mono); font-size: .68rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--caption); padding: 6px; border-bottom: 1px solid var(--border); }
@@ -420,6 +460,14 @@ td.rank { font-family: var(--mono); color: var(--caption); width: 34px; }
 .footer-bottom { max-width: 1280px; margin: 0 auto; padding: 16px 20px 32px; font-size: .8rem; color: var(--caption); border-top: 1px solid var(--border); }
 
 /* ================= RESPONSIVE ================= */
+@media (min-width: 1261px) and (max-width: 1340px) { .nav-links a { padding: 7px 9px; } }
+/* narrower screens: the menu gets its own single row */
+@media (max-width: 1260px) {
+  .topnav-inner { flex-wrap: wrap; row-gap: 4px; }
+  .nav-links { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .nav-search { margin-left: auto; }
+  .topnav-inner .nav-cta { margin-left: 0; }
+}
 @media (max-width: 1100px) {
   .product-layout { grid-template-columns: 240px 1fr; }
   .right-panel { grid-column: 1 / -1; }
@@ -461,11 +509,11 @@ td.rank { font-family: var(--mono); color: var(--caption); width: 34px; }
     <div class="nav-links">
       <a data-page="home"       onclick="showPage('home')">หน้าแรก</a>
       <a data-page="rain"       onclick="showPage('rain')">ปริมาณฝน</a>
-      <a data-page="waterlevel" onclick="showPage('waterlevel')">ระดับน้ำ</a>
-      <a data-page="ffr"        onclick="showPage('ffr')" title="คาดการณ์พื้นที่เสี่ยงน้ำท่วมฉับพลัน">เสี่ยงน้ำท่วม</a>
+      <a data-page="waterlevel" onclick="showPage('waterlevel')">ระดับน้ำในตลิ่ง</a>
+      <a data-page="ffr"        onclick="showPage('ffr')" title="คาดการณ์พื้นที่เสี่ยงน้ำท่วมฉับพลัน">เสี่ยงน้ำท่วมฉับพลัน</a>
       <a data-page="ffg"        onclick="showPage('ffg')" title="ค่าความสามารถในการรองรับปริมาณน้ำฝน">ค่า FFG</a>
       <a data-page="soil"       onclick="showPage('soil')">ความชื้นในดิน</a>
-      <a data-page="landslide"  onclick="showPage('landslide')" title="การประเมินพื้นที่ดินถล่ม">ดินถล่ม</a>
+      <a data-page="landslide"  onclick="showPage('landslide')" title="การประเมินพื้นที่ดินถล่ม">เสี่ยงดินถล่ม</a>
     </div>
     <button class="nav-search" id="search-open" aria-label="ค้นหาพื้นที่" aria-expanded="false" aria-controls="search-panel" onclick="toggleSearch()"><span class="ms" aria-hidden="true">search</span></button>
     <div class="lang-switch" role="group" aria-label="ภาษา / Language">
@@ -514,12 +562,14 @@ td.rank { font-family: var(--mono); color: var(--caption); width: 34px; }
         <span class="status-title">สถานการณ์ล่าสุด</span>
         <span class="live-dot" id="live-dot">กำลังโหลด…</span>
       </div>
-      <div class="status-time"><span class="ms" aria-hidden="true">schedule</span>ออกประกาศ <span id="home-issued">--</span> · คาดการณ์ 24 ชั่วโมงข้างหน้า</div>
+      <div class="status-time"><span class="ms" aria-hidden="true">schedule</span>ออกประกาศ <span id="home-issued">--</span></div>
+      <p class="status-cap">จำนวนอำเภอที่มีความเสี่ยงใน 24 ชั่วโมงข้างหน้า</p>
       <div class="status-levels">
-        <div class="lvl lvl-red"><strong id="home-red">--</strong><span>อำเภอ · สีแดง</span></div>
-        <div class="lvl lvl-orange"><strong id="home-orange">--</strong><span>อำเภอ · สีส้ม</span></div>
-        <div class="lvl lvl-yellow"><strong id="home-yellow">--</strong><span>อำเภอ · สีเหลือง</span></div>
+        <div class="lvl lvl-red"><strong id="home-red">--</strong><span>เสี่ยงสูง</span></div>
+        <div class="lvl lvl-orange"><strong id="home-orange">--</strong><span>เสี่ยงปานกลาง</span></div>
+        <div class="lvl lvl-yellow"><strong id="home-yellow">--</strong><span>เสี่ยงต่ำ</span></div>
       </div>
+      <button class="status-36" id="home-36" onclick="ffrHours = 36; setFFRView('map'); renderFFR(); showPage('ffr')" hidden></button>
       <button class="status-link" onclick="showPage('ffr')">ดูแผนที่ความเสี่ยงรายอำเภอ <span class="ms" aria-hidden="true">arrow_forward</span></button>
     </aside>
   </section>
@@ -813,7 +863,7 @@ td.rank { font-family: var(--mono); color: var(--caption); width: 34px; }
           <span id="tv-count">--</span>
           <button class="btn-download" id="tv-csv" onclick="downloadFFRTable()"><span class="ms" aria-hidden="true">download</span> CSV ทุกช่วงเวลา</button>
         </div>
-        <div class="tv-scroll">
+        <div class="tv-scroll" tabindex="0" role="region" aria-label="ตารางอำเภอที่มีความเสี่ยง">
           <table class="tv">
             <thead><tr>
               <th><button class="sort" data-sort="province" data-en="Province" onclick="sortFFRTable('province')">จังหวัด</button></th>
@@ -832,22 +882,35 @@ td.rank { font-family: var(--mono); color: var(--caption); width: 34px; }
 
     <aside class="right-panel">
       <div class="card">
-        <h3 class="panel-title">สรุปความเสี่ยงรายอำเภอ</h3>
-        <div class="summary-grid">
+        <h3 class="panel-title" id="ffr-sum-title">สรุปความเสี่ยงรายอำเภอ</h3>
+        <div class="summary-grid" id="ffr-sum-one">
           <div class="summary-box"><i style="background:var(--risk-red)"></i><strong id="ffr-red">--</strong><span>สูง</span></div>
           <div class="summary-box"><i style="background:var(--risk-orange)"></i><strong id="ffr-orange">--</strong><span>ปานกลาง</span></div>
           <div class="summary-box"><i style="background:var(--risk-yellow)"></i><strong id="ffr-yellow">--</strong><span>ต่ำ</span></div>
         </div>
+        <table class="sum-all" id="ffr-sum-all" hidden>
+          <thead><tr>
+            <th data-en="Next">ช่วง</th>
+            <th><i style="background:var(--risk-red)"></i>สูง</th>
+            <th><i style="background:var(--risk-orange)"></i><span data-en="Med.">กลาง</span></th>
+            <th><i style="background:var(--risk-yellow)"></i>ต่ำ</th>
+          </tr></thead>
+          <tbody id="ffr-sum-body"></tbody>
+        </table>
         <p class="small-note">จำนวนอำเภอในแต่ละระดับความเสี่ยง</p>
       </div>
-      <div class="card" style="margin-top:16px">
-        <h3 class="panel-title">อำเภอที่มีความเสี่ยง</h3>
+      <div class="card" id="ffr-list" style="margin-top:16px">
+        <h3 class="panel-title" id="ffr-list-title">อำเภอที่มีความเสี่ยง</h3>
         <table>
-          <thead><tr><th>#</th><th>อำเภอ</th><th>ระดับ</th></tr></thead>
+          <thead><tr><th>#</th><th data-en="District">อำเภอ</th><th>ระดับ</th></tr></thead>
           <tbody id="ffr-table">
             <tr class="empty-row"><td colspan="3">กำลังโหลด…</td></tr>
           </tbody>
         </table>
+        <div id="ffr-more" hidden>
+          <p class="more-note" id="ffr-more-note"></p>
+          <button class="btn-secondary btn-full" onclick="viewAllDistricts()">ดูทั้งหมดในตาราง</button>
+        </div>
       </div>
     </aside>
   </div>
@@ -1086,7 +1149,7 @@ td.rank { font-family: var(--mono); color: var(--caption); width: 34px; }
    The page is written in Thai. In English mode every Thai text
    in the page is swapped for its entry in I18N below; text the
    script writes uses T(thai, english). Names from the data
-   (provinces, districts) stay in Thai.
+   (provinces, districts) are looked up in PLACE_EN.
    ========================================================= */
 let LANG = 'th';
 try { if (localStorage.getItem('ffgs-lang') === 'en') LANG = 'en'; } catch (e) {}
@@ -1102,14 +1165,15 @@ const I18N = {
   'เลือกวันที่จากแผนที่ขนาดเล็กใต้แผนที่หลัก': 'Pick a date from the small maps under the main map.',
   // area search and FFR table
   'ค้นหาพื้นที่': 'Search an area',
-  'พิมพ์ชื่อจังหวัด อำเภอ หรือรหัสสถานี เช่น นราธิวาส': 'Province, district or station code, e.g. นราธิวาส or X.119',
+  'พิมพ์ชื่อจังหวัด อำเภอ หรือรหัสสถานี เช่น นราธิวาส': 'Province, district or station code, e.g. Narathiwat or X.119',
   'ปิดการค้นหา': 'Close search',
   'มุมมอง / View': 'View',
   'CSV ทุกช่วงเวลา': 'CSV, all periods',
   'คลิกหัวคอลัมน์เพื่อเรียงลำดับ · ช่องค้นหาทางซ้ายใช้กรองตารางได้ · "–" คือไม่อยู่ในระดับเสี่ยง': 'Click a column heading to sort · the search box on the left filters the table · “–” means not at risk',
-  'พิมพ์ชื่อจังหวัดหรืออำเภอเพื่อกรองรายการและตาราง': 'Type a province or district (in Thai) to filter the list and table',
+  'พิมพ์ชื่อจังหวัดหรืออำเภอเพื่อกรองรายการและตาราง': 'Type a province or district to filter the list and table',
   // menu
-  'หน้าแรก': 'Home', 'ปริมาณฝน': 'Rainfall', 'ระดับน้ำ': 'Water level', 'เสี่ยงน้ำท่วม': 'Flood risk',
+  'หน้าแรก': 'Home', 'ปริมาณฝน': 'Rainfall', 'ระดับน้ำในตลิ่ง': 'River level', 'เสี่ยงน้ำท่วมฉับพลัน': 'Flash flood risk', 'เสี่ยงดินถล่ม': 'Landslide risk',
+  'ระดับน้ำ': 'Water level',
   'ค่า FFG': 'FFG', 'ความชื้นในดิน': 'Soil moisture', 'ดินถล่ม': 'Landslide', 'ดาวน์โหลดข้อมูล': 'Download data',
   'คาดการณ์พื้นที่เสี่ยงน้ำท่วมฉับพลัน': 'Flash flood risk forecast',
   'ค่าความสามารถในการรองรับปริมาณน้ำฝน': 'Flash flood guidance',
@@ -1123,7 +1187,8 @@ const I18N = {
   'กำลังโหลด…': 'Loading…',
   'ออกประกาศ': 'Issued',
   '· คาดการณ์ 24 ชั่วโมงข้างหน้า': '· 24-hour forecast',
-  'อำเภอ · สีแดง': 'districts · red', 'อำเภอ · สีส้ม': 'districts · orange', 'อำเภอ · สีเหลือง': 'districts · yellow',
+  'จำนวนอำเภอที่มีความเสี่ยงใน 24 ชั่วโมงข้างหน้า': 'Districts at risk in the next 24 hours',
+  'เสี่ยงสูง': 'High risk', 'เสี่ยงปานกลาง': 'Medium risk', 'เสี่ยงต่ำ': 'Low risk',
   'ดูแผนที่ความเสี่ยงรายอำเภอ': 'View district risk map',
   // key numbers
   'อำเภอ': 'districts', 'สถานี': 'stations', 'คาดการณ์ระดับน้ำ ·': 'Water level forecast ·', 'ลุ่มน้ำ': 'rivers',
@@ -1206,21 +1271,22 @@ const I18N = {
   'แผนที่คาดการณ์ระดับความเสี่ยงน้ำท่วมฉับพลันรายอำเภอ': 'Forecast flash flood risk level by district',
   'Forecast period / ระยะเวลาคาดการณ์': 'Forecast period',
   '12 ชั่วโมง / 12-hour': '12 hours', '24 ชั่วโมง / 24-hour': '24 hours', '36 ชั่วโมง / 36-hour': '36 hours',
-  'พิมพ์ชื่อจังหวัดหรืออำเภอเพื่อกรองรายการทางขวา': 'Type a province or district (in Thai) to filter the list',
+  'พิมพ์ชื่อจังหวัดหรืออำเภอเพื่อกรองรายการทางขวา': 'Type a province or district to filter the list',
   'ระดับความเสี่ยง FFR': 'FFR risk levels', 'ดาวน์โหลด CSV': 'Download CSV',
   'ความเสี่ยงน้ำท่วมฉับพลัน 24 ชั่วโมงข้างหน้า': 'Flash flood risk, next 24 hours',
   'Forecast information / ข้อมูลคาดการณ์ · ค่า FFR = ปริมาณฝนคาดการณ์ ÷ ค่า FFG': 'Forecast information · FFR = forecast rainfall ÷ FFG',
   'เวลาออกประกาศ': 'Issue time', 'SEAFFGS · ออกประกาศ': 'SEAFFGS · issued',
   'สรุปความเสี่ยงรายอำเภอ': 'District risk summary', 'สูง': 'High', 'ปานกลาง': 'Medium', 'ต่ำ': 'Low',
   'จำนวนอำเภอในแต่ละระดับความเสี่ยง': 'Number of districts at each risk level',
+  'ดูทั้งหมดในตาราง': 'View all in the table', 'ตารางอำเภอที่มีความเสี่ยง': 'Table of districts at risk',
   'อำเภอที่มีความเสี่ยง': 'Districts at risk', 'ระดับ': 'Level',
   // FFG, soil moisture, landslide
   '/ ค่าความสามารถในการรองรับปริมาณน้ำฝน': '/ Flash flood guidance',
   'ปริมาณฝนที่ทำให้เกิดน้ำล้นตลิ่งหรือน้ำท่วมฉับพลัน': 'The rainfall that causes rivers to overflow or flash floods',
   'ช่วงเวลา FFG / Duration': 'Duration', '1 ชั่วโมง': '1 hour', '3 ชั่วโมง': '3 hours', '6 ชั่วโมง': '6 hours', '24 ชั่วโมง': '24 hours',
-  'ค่า FFG ยิ่งต่ำ แปลว่าฝนเพียงเล็กน้อยก็อาจทำให้น้ำล้นตลิ่งได้': 'The lower the FFG, the less rain it takes for rivers to overflow.',
+  'ค่า FFG ยิ่งต่ำ แปลว่าฝนเพียงเล็กน้อยก็อาจทำให้เกิดน้ำท่วมฉับพลันได้': 'The lower the FFG, the less rain it takes to cause a flash flood.',
   'แผนที่ค่า FFG 6 ชั่วโมง': '6-hour FFG map',
-  'ปริมาณฝน (มม.) ที่พื้นที่รองรับได้ก่อนเกิดน้ำล้นตลิ่ง': 'Rainfall (mm) an area can take before rivers overflow',
+  'ปริมาณฝน (มม.) ที่พื้นที่รองรับได้ก่อนเกิดน้ำท่วมฉับพลัน': 'Rainfall (mm) the area can take before flash flooding starts',
   'SEAFFGS · ข้อมูลเวลา': 'SEAFFGS · data time',
   '/ ความชื้นในดินเฉลี่ย': '/ Average soil moisture',
   'สภาพความชื้นในดินจากดาวเทียม': 'Soil moisture from satellite data',
@@ -1543,11 +1609,107 @@ let ffrHours = 24;                          // chosen forecast period
 // search text: drop "อ." / "จ." / "อำเภอ" / "จังหวัด" so "จ.นราธิวาส" and "นราธิวาส" match alike
 const normQ = s => (s || '').trim().toLowerCase()
   .replace(/^(อำเภอ|จังหวัด|อ\.|จ\.)\s*/, '').replace(/\s+(อำเภอ|จังหวัด|อ\.|จ\.)\s*/g, ' ');
-const placeMatches = (r, q) => !q || q.split(' ').every(w => r.province.toLowerCase().includes(w) || r.district.toLowerCase().includes(w));
+/* English names of Thailand's 77 provinces and 928 districts: { province TH: [province EN, { district TH: district EN }] }.
+   Source: github.com/kongvut/thai-province-data (MIT License, (c) 2025 Kongvut Sangkla), four names corrected.
+   The FFR data has Thai names only; a name missing here is shown in Thai. */
+const PLACE_EN = {
+  "กรุงเทพมหานคร": ["Bangkok",{"พระนคร":"Phra Nakhon","ดุสิต":"Dusit","หนองจอก":"Nong Chok","บางรัก":"Bang Rak","บางเขน":"Bang Khen","บางกะปิ":"Bang Kapi","ปทุมวัน":"Pathum Wan","ป้อมปราบศัตรูพ่าย":"Pom Prap Sattru Phai","พระโขนง":"Phra Khanong","มีนบุรี":"Min Buri","ลาดกระบัง":"Lat Krabang","ยานนาวา":"Yan Nawa","สัมพันธวงศ์":"Samphanthawong","พญาไท":"Phaya Thai","ธนบุรี":"Thon Buri","บางกอกใหญ่":"Bangkok Yai","ห้วยขวาง":"Huai Khwang","คลองสาน":"Khlong San","ตลิ่งชัน":"Taling Chan","บางกอกน้อย":"Bangkok Noi","บางขุนเทียน":"Bang Khun Thian","ภาษีเจริญ":"Phasi Charoen","หนองแขม":"Nong Khaem","ราษฎร์บูรณะ":"Rat Burana","บางพลัด":"Bang Phlat","ดินแดง":"Din Daeng","บึงกุ่ม":"Bueng Kum","สาทร":"Sathon","บางซื่อ":"Bang Sue","จตุจักร":"Chatuchak","บางคอแหลม":"Bang Kho Laem","ประเวศ":"Prawet","คลองเตย":"Khlong Toei","สวนหลวง":"Suan Luang","จอมทอง":"Chom Thong","ดอนเมือง":"Don Mueang","ราชเทวี":"Ratchathewi","ลาดพร้าว":"Lat Phrao","วัฒนา":"Watthana","บางแค":"Bang Khae","หลักสี่":"Lak Si","สายไหม":"Sai Mai","คันนายาว":"Khan Na Yao","สะพานสูง":"Saphan Sung","วังทองหลาง":"Wang Thonglang","คลองสามวา":"Khlong Sam Wa","บางนา":"Bang Na","ทวีวัฒนา":"Thawi Watthana","ทุ่งครุ":"Thung Khru","บางบอน":"Bang Bon"}],
+  "สมุทรปราการ": ["Samut Prakan",{"เมืองสมุทรปราการ":"Mueang Samut Prakan","บางบ่อ":"Bang Bo","บางพลี":"Bang Phli","พระประแดง":"Phra Pradaeng","พระสมุทรเจดีย์":"Phra Samut Chedi","บางเสาธง":"Bang Sao Thong"}],
+  "นนทบุรี": ["Nonthaburi",{"เมืองนนทบุรี":"Mueang Nonthaburi","บางกรวย":"Bang Kruai","บางใหญ่":"Bang Yai","บางบัวทอง":"Bang Bua Thong","ไทรน้อย":"Sai Noi","ปากเกร็ด":"Pak Kret"}],
+  "ปทุมธานี": ["Pathum Thani",{"เมืองปทุมธานี":"Mueang Pathum Thani","คลองหลวง":"Khlong Luang","ธัญบุรี":"Thanyaburi","หนองเสือ":"Nong Suea","ลาดหลุมแก้ว":"Lat Lum Kaeo","ลำลูกกา":"Lam Luk Ka","สามโคก":"Sam Khok"}],
+  "พระนครศรีอยุธยา": ["Phra Nakhon Si Ayutthaya",{"พระนครศรีอยุธยา":"Phra Nakhon Si Ayutthaya","ท่าเรือ":"Tha Ruea","นครหลวง":"Nakhon Luang","บางไทร":"Bang Sai","บางบาล":"Bang Ban","บางปะอิน":"Bang Pa-in","บางปะหัน":"Bang Pahan","ผักไห่":"Phak Hai","ภาชี":"Phachi","ลาดบัวหลวง":"Lat Bua Luang","วังน้อย":"Wang Noi","เสนา":"Sena","บางซ้าย":"Bang Sai","อุทัย":"Uthai","มหาราช":"Maha Rat","บ้านแพรก":"Ban Phraek"}],
+  "อ่างทอง": ["Ang Thong",{"เมืองอ่างทอง":"Mueang Ang Thong","ไชโย":"Chaiyo","ป่าโมก":"Pa Mok","โพธิ์ทอง":"Pho Thong","แสวงหา":"Sawaeng Ha","วิเศษชัยชาญ":"Wiset Chai Chan","สามโก้":"Samko"}],
+  "ลพบุรี": ["Lopburi",{"เมืองลพบุรี":"Mueang Lop Buri","พัฒนานิคม":"Phatthana Nikhom","โคกสำโรง":"Khok Samrong","ชัยบาดาล":"Chai Badan","ท่าวุ้ง":"Tha Wung","บ้านหมี่":"Ban Mi","ท่าหลวง":"Tha Luang","สระโบสถ์":"Sa Bot","โคกเจริญ":"Khok Charoen","ลำสนธิ":"Lam Sonthi","หนองม่วง":"Nong Muang"}],
+  "สิงห์บุรี": ["Sing Buri",{"เมืองสิงห์บุรี":"Mueang Sing Buri","บางระจัน":"Bang Rachan","ค่ายบางระจัน":"Khai Bang Rachan","พรหมบุรี":"Phrom Buri","ท่าช้าง":"Tha Chang","อินทร์บุรี":"In Buri"}],
+  "ชัยนาท": ["Chai Nat",{"เมืองชัยนาท":"Mueang Chai Nat","มโนรมย์":"Manorom","วัดสิงห์":"Wat Sing","สรรพยา":"Sapphaya","สรรคบุรี":"Sankhaburi","หันคา":"Hankha","หนองมะโมง":"Nong Mamong","เนินขาม":"Noen Kham"}],
+  "สระบุรี": ["Saraburi",{"เมืองสระบุรี":"Mueang Saraburi","แก่งคอย":"Kaeng Khoi","หนองแค":"Nong Khae","วิหารแดง":"Wihan Daeng","หนองแซง":"Nong Saeng","บ้านหมอ":"Ban Mo","ดอนพุด":"Don Phut","หนองโดน":"Nong Don","พระพุทธบาท":"Phra Phutthabat","เสาไห้":"Sao Hai","มวกเหล็ก":"Muak Lek","วังม่วง":"Wang Muang","เฉลิมพระเกียรติ":"Chaloem Phra Kiat"}],
+  "ชลบุรี": ["Chon Buri",{"เมืองชลบุรี":"Mueang Chon Buri","บ้านบึง":"Ban Bueng","หนองใหญ่":"Nong Yai","บางละมุง":"Bang Lamung","พานทอง":"Phan Thong","พนัสนิคม":"Phanat Nikhom","ศรีราชา":"Si Racha","เกาะสีชัง":"Ko Sichang","สัตหีบ":"Sattahip","บ่อทอง":"Bo Thong","เกาะจันทร์":"Ko Chan"}],
+  "ระยอง": ["Rayong",{"เมืองระยอง":"Mueang Rayong","บ้านฉาง":"Ban Chang","แกลง":"Klaeng","วังจันทร์":"Wang Chan","บ้านค่าย":"Ban Khai","ปลวกแดง":"Pluak Daeng","เขาชะเมา":"Khao Chamao","นิคมพัฒนา":"Nikhom Phatthana"}],
+  "จันทบุรี": ["Chanthaburi",{"เมืองจันทบุรี":"Mueang Chanthaburi","ขลุง":"Khlung","ท่าใหม่":"Tha Mai","โป่งน้ำร้อน":"Pong Nam Ron","มะขาม":"Makham","แหลมสิงห์":"Laem Sing","สอยดาว":"Soi Dao","แก่งหางแมว":"Kaeng Hang Maeo","นายายอาม":"Na Yai Am","เขาคิชฌกูฏ":"Khao Khitchakut"}],
+  "ตราด": ["Trat",{"เมืองตราด":"Mueang Trat","คลองใหญ่":"Khlong Yai","เขาสมิง":"Khao Saming","บ่อไร่":"Bo Rai","แหลมงอบ":"Laem Ngop","เกาะกูด":"Ko Kut","เกาะช้าง":"Ko Chang"}],
+  "ฉะเชิงเทรา": ["Chachoengsao",{"เมืองฉะเชิงเทรา":"Mueang Chachoengsao","บางคล้า":"Bang Khla","บางน้ำเปรี้ยว":"Bang Nam Priao","บางปะกง":"Bang Pakong","บ้านโพธิ์":"Ban Pho","พนมสารคาม":"Phanom Sarakham","ราชสาส์น":"Ratchasan","สนามชัยเขต":"Sanam Chai Khet","แปลงยาว":"Plaeng Yao","ท่าตะเกียบ":"Tha Takiap","คลองเขื่อน":"Khlong Khuean"}],
+  "ปราจีนบุรี": ["Prachin Buri",{"เมืองปราจีนบุรี":"Mueang Prachin Buri","กบินทร์บุรี":"Kabin Buri","นาดี":"Na Di","บ้านสร้าง":"Ban Sang","ประจันตคาม":"Prachantakham","ศรีมหาโพธิ":"Si Maha Phot","ศรีมโหสถ":"Si Mahosot"}],
+  "นครนายก": ["Nakhon Nayok",{"เมืองนครนายก":"Mueang Nakhon Nayok","ปากพลี":"Pak Phli","บ้านนา":"Ban Na","องครักษ์":"Ongkharak"}],
+  "สระแก้ว": ["Sa Kaeo",{"เมืองสระแก้ว":"Mueang Sa Kaeo","คลองหาด":"Khlong Hat","ตาพระยา":"Ta Phraya","วังน้ำเย็น":"Wang Nam Yen","วัฒนานคร":"Watthana Nakhon","อรัญประเทศ":"Aranyaprathet","เขาฉกรรจ์":"Khao Chakan","โคกสูง":"Khok Sung","วังสมบูรณ์":"Wang Sombun"}],
+  "นครราชสีมา": ["Nakhon Ratchasima",{"เมืองนครราชสีมา":"Mueang Nakhon Ratchasima","ครบุรี":"Khon Buri","เสิงสาง":"Soeng Sang","คง":"Khong","บ้านเหลื่อม":"Ban Lueam","จักราช":"Chakkarat","โชคชัย":"Chok Chai","ด่านขุนทด":"Dan Khun Thot","โนนไทย":"Non Thai","โนนสูง":"Non Sung","ขามสะแกแสง":"Kham Sakaesaeng","บัวใหญ่":"Bua Yai","ประทาย":"Prathai","ปักธงชัย":"Pak Thong Chai","พิมาย":"Phimai","ห้วยแถลง":"Huai Thalaeng","ชุมพวง":"Chum Phuang","สูงเนิน":"Sung Noen","ขามทะเลสอ":"Kham Thale So","สีคิ้ว":"Sikhio","ปากช่อง":"Pak Chong","หนองบุญมาก":"Nong Bun Mak","แก้งสนามนาง":"Kaeng Sanam Nang","โนนแดง":"Non Daeng","วังน้ำเขียว":"Wang Nam Khiao","เทพารักษ์":"Thepharak","เมืองยาง":"Mueang Yang","พระทองคำ":"Phra Thong Kham","ลำทะเมนชัย":"Lam Thamenchai","บัวลาย":"Bua Lai","สีดา":"Sida","เฉลิมพระเกียรติ":"Chaloem Phra Kiat"}],
+  "บุรีรัมย์": ["Buri Ram",{"เมืองบุรีรัมย์":"Mueang Buri Ram","คูเมือง":"Khu Mueang","กระสัง":"Krasang","นางรอง":"Nang Rong","หนองกี่":"Nong Ki","ละหานทราย":"Lahan Sai","ประโคนชัย":"Prakhon Chai","บ้านกรวด":"Ban Kruat","พุทไธสง":"Phutthaisong","ลำปลายมาศ":"Lam Plai Mat","สตึก":"Satuek","ปะคำ":"Pakham","นาโพธิ์":"Na Pho","หนองหงส์":"Nong Hong","พลับพลาชัย":"Phlapphla Chai","ห้วยราช":"Huai Rat","โนนสุวรรณ":"Non Suwan","ชำนิ":"Chamni","บ้านใหม่ไชยพจน์":"Ban Mai Chaiyaphot","โนนดินแดง":"Non Din Daeng","บ้านด่าน":"Ban Dan","แคนดง":"Khaen Dong","เฉลิมพระเกียรติ":"Chaloem Phra Kiat"}],
+  "สุรินทร์": ["Surin",{"เมืองสุรินทร์":"Mueang Surin","ชุมพลบุรี":"Chumphon Buri","ท่าตูม":"Tha Tum","จอมพระ":"Chom Phra","ปราสาท":"Prasat","กาบเชิง":"Kap Choeng","รัตนบุรี":"Rattanaburi","สนม":"Sanom","ศีขรภูมิ":"Sikhoraphum","สังขะ":"Sangkha","ลำดวน":"Lamduan","สำโรงทาบ":"Samrong Thap","บัวเชด":"Buachet","พนมดงรัก":"Phanom Dong Rak","ศรีณรงค์":"Si Narong","เขวาสินรินทร์":"Khwao Sinarin","โนนนารายณ์":"Non Narai"}],
+  "ศรีสะเกษ": ["Si Sa Ket",{"เมืองศรีสะเกษ":"Mueang Si Sa Ket","ยางชุมน้อย":"Yang Chum Noi","กันทรารมย์":"Kanthararom","กันทรลักษ์":"Kantharalak","ขุขันธ์":"Khukhan","ไพรบึง":"Phrai Bueng","ปรางค์กู่":"Prang Ku","ขุนหาญ":"Khun Han","ราษีไศล":"Rasi Salai","อุทุมพรพิสัย":"Uthumphon Phisai","บึงบูรพ์":"Bueng Bun","ห้วยทับทัน":"Huai Thap Than","โนนคูณ":"Non Khun","ศรีรัตนะ":"Si Rattana","น้ำเกลี้ยง":"Nam Kliang","วังหิน":"Wang Hin","ภูสิงห์":"Phu Sing","เมืองจันทร์":"Mueang Chan","เบญจลักษ์":"Benchalak","พยุห์":"Phayu","โพธิ์ศรีสุวรรณ":"Pho Si Suwan","ศิลาลาด":"Sila Lat"}],
+  "อุบลราชธานี": ["Ubon Ratchathani",{"เมืองอุบลราชธานี":"Mueang Ubon Ratchathani","ศรีเมืองใหม่":"Si Mueang Mai","โขงเจียม":"Khong Chiam","เขื่องใน":"Khueang Nai","เขมราฐ":"Khemarat","เดชอุดม":"Det Udom","นาจะหลวย":"Na Chaluai","น้ำยืน":"Nam Yuen","บุณฑริก":"Buntharik","ตระการพืชผล":"Trakan Phuet Phon","กุดข้าวปุ้น":"Kut Khaopun","ม่วงสามสิบ":"Muang Sam Sip","วารินชำราบ":"Warin Chamrap","พิบูลมังสาหาร":"Phibun Mangsahan","ตาลสุม":"Tan Sum","โพธิ์ไทร":"Pho Sai","สำโรง":"Samrong","ดอนมดแดง":"Don Mot Daeng","สิรินธร":"Sirindhorn","ทุ่งศรีอุดม":"Thung Si Udom","นาเยีย":"Na Yia","นาตาล":"Na Tan","เหล่าเสือโก้ก":"Lao Suea Kok","สว่างวีระวงศ์":"Sawang Wirawong","น้ำขุ่น":"Nam Khun"}],
+  "ยโสธร": ["Yasothon",{"เมืองยโสธร":"Mueang Yasothon","ทรายมูล":"Sai Mun","กุดชุม":"Kut Chum","คำเขื่อนแก้ว":"Kham Khuean Kaeo","ป่าติ้ว":"Pa Tio","มหาชนะชัย":"Maha Chana Chai","ค้อวัง":"Kho Wang","เลิงนกทา":"Loeng Nok Tha","ไทยเจริญ":"Thai Charoen"}],
+  "ชัยภูมิ": ["Chaiyaphum",{"เมืองชัยภูมิ":"Mueang Chaiyaphum","บ้านเขว้า":"Ban Khwao","คอนสวรรค์":"Khon Sawan","เกษตรสมบูรณ์":"Kaset Sombun","หนองบัวแดง":"Nong Bua Daeng","จัตุรัส":"Chatturat","บำเหน็จณรงค์":"Bamnet Narong","หนองบัวระเหว":"Nong Bua Rawe","เทพสถิต":"Thep Sathit","ภูเขียว":"Phu Khiao","บ้านแท่น":"Ban Thaen","แก้งคร้อ":"Kaeng Khro","คอนสาร":"Khon San","ภักดีชุมพล":"Phakdi Chumphon","เนินสง่า":"Noen Sa-nga","ซับใหญ่":"Sap Yai"}],
+  "อำนาจเจริญ": ["Amnat Charoen",{"เมืองอำนาจเจริญ":"Mueang Amnat Charoen","ชานุมาน":"Chanuman","ปทุมราชวงศา":"Pathum Ratchawongsa","พนา":"Phana","เสนางคนิคม":"Senangkhanikhom","หัวตะพาน":"Hua Taphan","ลืออำนาจ":"Lue Amnat"}],
+  "หนองบัวลำภู": ["Nong Bua Lam Phu",{"เมืองหนองบัวลำภู":"Mueang Nong Bua Lam Phu","นากลาง":"Na Klang","โนนสัง":"Non Sang","ศรีบุญเรือง":"Si Bun Rueang","สุวรรณคูหา":"Suwannakhuha","นาวัง":"Na Wang"}],
+  "ขอนแก่น": ["Khon Kaen",{"เมืองขอนแก่น":"Mueang Khon Kaen","บ้านฝาง":"Ban Fang","พระยืน":"Phra Yuen","หนองเรือ":"Nong Ruea","ชุมแพ":"Chum Phae","สีชมพู":"Si Chomphu","น้ำพอง":"Nam Phong","อุบลรัตน์":"Ubolratana","กระนวน":"Kranuan","บ้านไผ่":"Ban Phai","เปือยน้อย":"Pueai Noi","พล":"Phon","แวงใหญ่":"Waeng Yai","แวงน้อย":"Waeng Noi","หนองสองห้อง":"Nong Song Hong","ภูเวียง":"Phu Wiang","มัญจาคีรี":"Mancha Khiri","ชนบท":"Chonnabot","เขาสวนกวาง":"Khao Suan Kwang","ภูผาม่าน":"Phu Pha Man","ซำสูง":"Sam Sung","โคกโพธิ์ไชย":"Khok Pho Chai","หนองนาคำ":"Nong Na Kham","บ้านแฮด":"Ban Haet","โนนศิลา":"Non Sila","เวียงเก่า":"Wiang Kao"}],
+  "อุดรธานี": ["Udon Thani",{"เมืองอุดรธานี":"Mueang Udon Thani","กุดจับ":"Kut Chap","หนองวัวซอ":"Nong Wua So","กุมภวาปี":"Kumphawapi","โนนสะอาด":"Non Sa-at","หนองหาน":"Nong Han","ทุ่งฝน":"Thung Fon","ไชยวาน":"Chai Wan","ศรีธาตุ":"Si That","วังสามหมอ":"Wang Sam Mo","บ้านดุง":"Ban Dung","บ้านผือ":"Ban Phue","น้ำโสม":"Nam Som","เพ็ญ":"Phen","สร้างคอม":"Sang Khom","หนองแสง":"Nong Saeng","นายูง":"Na Yung","พิบูลย์รักษ์":"Phibun Rak","กู่แก้ว":"Ku Kaeo","ประจักษ์ศิลปาคม":"Prachaksinlapakhom"}],
+  "เลย": ["Loei",{"เมืองเลย":"Mueang Loei","นาด้วง":"Na Duang","เชียงคาน":"Chiang Khan","ปากชม":"Pak Chom","ด่านซ้าย":"Dan Sai","นาแห้ว":"Na Haeo","ภูเรือ":"Phu Ruea","ท่าลี่":"Tha Li","วังสะพุง":"Wang Saphung","ภูกระดึง":"Phu Kradueng","ภูหลวง":"Phu Luang","ผาขาว":"Pha Khao","เอราวัณ":"Erawan","หนองหิน":"Nong Hin"}],
+  "หนองคาย": ["Nong Khai",{"เมืองหนองคาย":"Mueang Nong Khai","ท่าบ่อ":"Tha Bo","โพนพิสัย":"Phon Phisai","ศรีเชียงใหม่":"Si Chiang Mai","สังคม":"Sangkhom","สระใคร":"Sakhrai","เฝ้าไร่":"Fao Rai","รัตนวาปี":"Rattanawapi","โพธิ์ตาก":"Pho Tak"}],
+  "มหาสารคาม": ["Maha Sarakham",{"เมืองมหาสารคาม":"Mueang Maha Sarakham","แกดำ":"Kae Dam","โกสุมพิสัย":"Kosum Phisai","กันทรวิชัย":"Kantharawichai","เชียงยืน":"Chiang Yuen","บรบือ":"Borabue","นาเชือก":"Na Chueak","พยัคฆภูมิพิสัย":"Phayakkhaphum Phisai","วาปีปทุม":"Wapi Pathum","นาดูน":"Na Dun","ยางสีสุราช":"Yang Sisurat","กุดรัง":"Kut Rang","ชื่นชม":"Chuen Chom"}],
+  "ร้อยเอ็ด": ["Roi Et",{"เมืองร้อยเอ็ด":"Mueang Roi Et","เกษตรวิสัย":"Kaset Wisai","ปทุมรัตต์":"Pathum Rat","จตุรพักตรพิมาน":"Chaturaphak Phiman","ธวัชบุรี":"Thawat Buri","พนมไพร":"Phanom Phrai","โพนทอง":"Phon Thong","โพธิ์ชัย":"Pho Chai","หนองพอก":"Nong Phok","เสลภูมิ":"Selaphum","สุวรรณภูมิ":"Suwannaphum","เมืองสรวง":"Mueang Suang","โพนทราย":"Phon Sai","อาจสามารถ":"At Samat","เมยวดี":"Moei Wadi","ศรีสมเด็จ":"Si Somdet","จังหาร":"Changhan","เชียงขวัญ":"Chiang Khwan","หนองฮี":"Nong Hi","ทุ่งเขาหลวง":"Thung Khao Luang"}],
+  "กาฬสินธุ์": ["Kalasin",{"เมืองกาฬสินธุ์":"Mueang Kalasin","นามน":"Na Mon","กมลาไสย":"Kamalasai","ร่องคำ":"Rong Kham","กุฉินารายณ์":"Kuchinarai","เขาวง":"Khao Wong","ยางตลาด":"Yang Talat","ห้วยเม็ก":"Huai Mek","สหัสขันธ์":"Sahatsakhan","คำม่วง":"Kham Muang","ท่าคันโท":"Tha Khantho","หนองกุงศรี":"Nong Kung Si","สมเด็จ":"Somdet","ห้วยผึ้ง":"Huai Phueng","สามชัย":"Sam Chai","นาคู":"Na Khu","ดอนจาน":"Don Chan","ฆ้องชัย":"Khong Chai"}],
+  "สกลนคร": ["Sakon Nakhon",{"เมืองสกลนคร":"Mueang Sakon Nakhon","กุสุมาลย์":"Kusuman","กุดบาก":"Kut Bak","พรรณานิคม":"Phanna Nikhom","พังโคน":"Phang Khon","วาริชภูมิ":"Waritchaphum","นิคมน้ำอูน":"Nikhom Nam Un","วานรนิวาส":"Wanon Niwat","คำตากล้า":"Kham Ta Kla","บ้านม่วง":"Ban Muang","อากาศอำนวย":"Akat Amnuai","สว่างแดนดิน":"Sawang Daen Din","ส่องดาว":"Song Dao","เต่างอย":"Tao Ngoi","โคกศรีสุพรรณ":"Khok Si Suphan","เจริญศิลป์":"Charoen Sin","โพนนาแก้ว":"Phon Na Kaeo","ภูพาน":"Phu Phan"}],
+  "นครพนม": ["Nakhon Phanom",{"เมืองนครพนม":"Mueang Nakhon Phanom","ปลาปาก":"Pla Pak","ท่าอุเทน":"Tha Uthen","บ้านแพง":"Ban Phaeng","ธาตุพนม":"That Phanom","เรณูนคร":"Renu Nakhon","นาแก":"Na Kae","ศรีสงคราม":"Si Songkhram","นาหว้า":"Na Wa","โพนสวรรค์":"Phon Sawan","นาทม":"Na Thom","วังยาง":"Wang Yang"}],
+  "มุกดาหาร": ["Mukdahan",{"เมืองมุกดาหาร":"Mueang Mukdahan","นิคมคำสร้อย":"Nikhom Kham Soi","ดอนตาล":"Don Tan","ดงหลวง":"Dong Luang","คำชะอี":"Khamcha-i","หว้านใหญ่":"Wan Yai","หนองสูง":"Nong Sung"}],
+  "เชียงใหม่": ["Chiang Mai",{"เมืองเชียงใหม่":"Mueang Chiang Mai","จอมทอง":"Chom Thong","แม่แจ่ม":"Mae Chaem","เชียงดาว":"Chiang Dao","ดอยสะเก็ด":"Doi Saket","แม่แตง":"Mae Taeng","แม่ริม":"Mae Rim","สะเมิง":"Samoeng","ฝาง":"Fang","แม่อาย":"Mae Ai","พร้าว":"Phrao","สันป่าตอง":"San Pa Tong","สันกำแพง":"San Kamphaeng","สันทราย":"San Sai","หางดง":"Hang Dong","ฮอด":"Hot","ดอยเต่า":"Doi Tao","อมก๋อย":"Omkoi","สารภี":"Saraphi","เวียงแหง":"Wiang Haeng","ไชยปราการ":"Chai Prakan","แม่วาง":"Mae Wang","แม่ออน":"Mae On","ดอยหล่อ":"Doi Lo","กัลยาณิวัฒนา":"Galyani Vadhana"}],
+  "ลำพูน": ["Lamphun",{"เมืองลำพูน":"Mueang Lamphun","แม่ทา":"Mae Tha","บ้านโฮ่ง":"Ban Hong","ลี้":"Li","ทุ่งหัวช้าง":"Thung Hua Chang","ป่าซาง":"Pa Sang","บ้านธิ":"Ban Thi","เวียงหนองล่อง":"Wiang Nong Long"}],
+  "ลำปาง": ["Lampang",{"เมืองลำปาง":"Mueang Lampang","แม่เมาะ":"Mae Mo","เกาะคา":"Ko Kha","เสริมงาม":"Soem Ngam","งาว":"Ngao","แจ้ห่ม":"Chae Hom","วังเหนือ":"Wang Nuea","เถิน":"Thoen","แม่พริก":"Mae Phrik","แม่ทะ":"Mae Tha","สบปราบ":"Sop Prap","ห้างฉัตร":"Hang Chat","เมืองปาน":"Mueang Pan"}],
+  "อุตรดิตถ์": ["Uttaradit",{"เมืองอุตรดิตถ์":"Mueang Uttaradit","ตรอน":"Tron","ท่าปลา":"Tha Pla","น้ำปาด":"Nam Pat","ฟากท่า":"Fak Tha","บ้านโคก":"Ban Khok","พิชัย":"Phichai","ลับแล":"Laplae","ทองแสนขัน":"Thong Saen Khan"}],
+  "แพร่": ["Phrae",{"เมืองแพร่":"Mueang Phrae","ร้องกวาง":"Rong Kwang","ลอง":"Long","สูงเม่น":"Sung Men","เด่นชัย":"Den Chai","สอง":"Song","วังชิ้น":"Wang Chin","หนองม่วงไข่":"Nong Muang Khai"}],
+  "น่าน": ["Nan",{"เมืองน่าน":"Mueang Nan","แม่จริม":"Mae Charim","บ้านหลวง":"Ban Luang","นาน้อย":"Na Noi","ปัว":"Pua","ท่าวังผา":"Tha Wang Pha","เวียงสา":"Wiang Sa","ทุ่งช้าง":"Thung Chang","เชียงกลาง":"Chiang Klang","นาหมื่น":"Na Muen","สันติสุข":"Santi Suk","บ่อเกลือ":"Bo Kluea","สองแคว":"Song Khwae","ภูเพียง":"Phu Phiang","เฉลิมพระเกียรติ":"Chaloem Phra Kiat"}],
+  "พะเยา": ["Phayao",{"เมืองพะเยา":"Mueang Phayao","จุน":"Chun","เชียงคำ":"Chiang Kham","เชียงม่วน":"Chiang Muan","ดอกคำใต้":"Dok Khamtai","ปง":"Pong","แม่ใจ":"Mae Chai","ภูซาง":"Phu Sang","ภูกามยาว":"Phu Kamyao"}],
+  "เชียงราย": ["Chiang Rai",{"เมืองเชียงราย":"Mueang Chiang Rai","เวียงชัย":"Wiang Chai","เชียงของ":"Chiang Khong","เทิง":"Thoeng","พาน":"Phan","ป่าแดด":"Pa Daet","แม่จัน":"Mae Chan","เชียงแสน":"Chiang Saen","แม่สาย":"Mae Sai","แม่สรวย":"Mae Suai","เวียงป่าเป้า":"Wiang Pa Pao","พญาเม็งราย":"Phaya Mengrai","เวียงแก่น":"Wiang Kaen","ขุนตาล":"Khun Tan","แม่ฟ้าหลวง":"Mae Fa Luang","แม่ลาว":"Mae Lao","เวียงเชียงรุ้ง":"Wiang Chiang Rung","ดอยหลวง":"Doi Luang"}],
+  "แม่ฮ่องสอน": ["Mae Hong Son",{"เมืองแม่ฮ่องสอน":"Mueang Mae Hong Son","ขุนยวม":"Khun Yuam","ปาย":"Pai","แม่สะเรียง":"Mae Sariang","แม่ลาน้อย":"Mae La Noi","สบเมย":"Sop Moei","ปางมะผ้า":"Pang Mapha"}],
+  "นครสวรรค์": ["Nakhon Sawan",{"เมืองนครสวรรค์":"Mueang Nakhon Sawan","โกรกพระ":"Krok Phra","ชุมแสง":"Chum Saeng","หนองบัว":"Nong Bua","บรรพตพิสัย":"Banphot Phisai","เก้าเลี้ยว":"Kao Liao","ตาคลี":"Takhli","ท่าตะโก":"Tha Tako","ไพศาลี":"Phaisali","พยุหะคีรี":"Phayuha Khiri","ลาดยาว":"Lat Yao","ตากฟ้า":"Tak Fa","แม่วงก์":"Mae Wong","แม่เปิน":"Mae Poen","ชุมตาบง":"Chum Ta Bong"}],
+  "อุทัยธานี": ["Uthai Thani",{"เมืองอุทัยธานี":"Mueang Uthai Thani","ทัพทัน":"Thap Than","สว่างอารมณ์":"Sawang Arom","หนองฉาง":"Nong Chang","หนองขาหย่าง":"Nong Khayang","บ้านไร่":"Ban Rai","ลานสัก":"Lan Sak","ห้วยคต":"Huai Khot"}],
+  "กำแพงเพชร": ["Kamphaeng Phet",{"เมืองกำแพงเพชร":"Mueang Kamphaeng Phet","ไทรงาม":"Sai Ngam","คลองลาน":"Khlong Lan","ขาณุวรลักษบุรี":"Khanu Woralaksaburi","คลองขลุง":"Khlong Khlung","พรานกระต่าย":"Phran Kratai","ลานกระบือ":"Lan Krabue","ทรายทองวัฒนา":"Sai Thong Watthana","ปางศิลาทอง":"Pang Sila Thong","บึงสามัคคี":"Bueng Samakkhi","โกสัมพีนคร":"Kosamphi Nakhon"}],
+  "ตาก": ["Tak",{"เมืองตาก":"Mueang Tak","บ้านตาก":"Ban Tak","สามเงา":"Sam Ngao","แม่ระมาด":"Mae Ramat","ท่าสองยาง":"Tha Song Yang","แม่สอด":"Mae Sot","พบพระ":"Phop Phra","อุ้มผาง":"Umphang","วังเจ้า":"Wang Chao"}],
+  "สุโขทัย": ["Sukhothai",{"เมืองสุโขทัย":"Mueang Sukhothai","บ้านด่านลานหอย":"Ban Dan Lan Hoi","คีรีมาศ":"Khiri Mat","กงไกรลาศ":"Kong Krailat","ศรีสัชนาลัย":"Si Satchanalai","ศรีสำโรง":"Si Samrong","สวรรคโลก":"Sawankhalok","ศรีนคร":"Si Nakhon","ทุ่งเสลี่ยม":"Thung Saliam"}],
+  "พิษณุโลก": ["Phitsanulok",{"เมืองพิษณุโลก":"Mueang Phitsanulok","นครไทย":"Nakhon Thai","ชาติตระการ":"Chat Trakan","บางระกำ":"Bang Rakam","บางกระทุ่ม":"Bang Krathum","พรหมพิราม":"Phrom Phiram","วัดโบสถ์":"Wat Bot","วังทอง":"Wang Thong","เนินมะปราง":"Noen Maprang"}],
+  "พิจิตร": ["Phichit",{"เมืองพิจิตร":"Mueang Phichit","วังทรายพูน":"Wang Sai Phun","โพธิ์ประทับช้าง":"Pho Prathap Chang","ตะพานหิน":"Taphan Hin","บางมูลนาก":"Bang Mun Nak","โพทะเล":"Pho Thale","สามง่าม":"Sam Ngam","ทับคล้อ":"Thap Khlo","สากเหล็ก":"Sak Lek","บึงนาราง":"Bueng Na Rang","ดงเจริญ":"Dong Charoen","วชิรบารมี":"Wachirabarami"}],
+  "เพชรบูรณ์": ["Phetchabun",{"เมืองเพชรบูรณ์":"Mueang Phetchabun","ชนแดน":"Chon Daen","หล่มสัก":"Lom Sak","หล่มเก่า":"Lom Kao","วิเชียรบุรี":"Wichian Buri","ศรีเทพ":"Si Thep","หนองไผ่":"Nong Phai","บึงสามพัน":"Bueng Sam Phan","น้ำหนาว":"Nam Nao","วังโป่ง":"Wang Pong","เขาค้อ":"Khao Kho"}],
+  "ราชบุรี": ["Ratchaburi",{"เมืองราชบุรี":"Mueang Ratchaburi","จอมบึง":"Chom Bueng","สวนผึ้ง":"Suan Phueng","ดำเนินสะดวก":"Damnoen Saduak","บ้านโป่ง":"Ban Pong","บางแพ":"Bang Phae","โพธาราม":"Photharam","ปากท่อ":"Pak Tho","วัดเพลง":"Wat Phleng","บ้านคา":"Ban Kha"}],
+  "กาญจนบุรี": ["Kanchanaburi",{"เมืองกาญจนบุรี":"Mueang Kanchanaburi","ไทรโยค":"Sai Yok","บ่อพลอย":"Bo Phloi","ศรีสวัสดิ์":"Si Sawat","ท่ามะกา":"Tha Maka","ท่าม่วง":"Tha Muang","ทองผาภูมิ":"Thong Pha Phum","สังขละบุรี":"Sangkhla Buri","พนมทวน":"Phanom Thuan","เลาขวัญ":"Lao Khwan","ด่านมะขามเตี้ย":"Dan Makham Tia","หนองปรือ":"Nong Prue","ห้วยกระเจา":"Huai Krachao"}],
+  "สุพรรณบุรี": ["Suphan Buri",{"เมืองสุพรรณบุรี":"Mueang Suphan Buri","เดิมบางนางบวช":"Doem Bang Nang Buat","ด่านช้าง":"Dan Chang","บางปลาม้า":"Bang Pla Ma","ศรีประจันต์":"Si Prachan","ดอนเจดีย์":"Don Chedi","สองพี่น้อง":"Song Phi Nong","สามชุก":"Sam Chuk","อู่ทอง":"U Thong","หนองหญ้าไซ":"Nong Ya Sai"}],
+  "นครปฐม": ["Nakhon Pathom",{"เมืองนครปฐม":"Mueang Nakhon Pathom","กำแพงแสน":"Kamphaeng Saen","นครชัยศรี":"Nakhon Chai Si","ดอนตูม":"Don Tum","บางเลน":"Bang Len","สามพราน":"Sam Phran","พุทธมณฑล":"Phutthamonthon"}],
+  "สมุทรสาคร": ["Samut Sakhon",{"เมืองสมุทรสาคร":"Mueang Samut Sakhon","กระทุ่มแบน":"Krathum Baen","บ้านแพ้ว":"Ban Phaeo"}],
+  "สมุทรสงคราม": ["Samut Songkhram",{"เมืองสมุทรสงคราม":"Mueang Samut Songkhram","บางคนที":"Bang Khonthi","อัมพวา":"Amphawa"}],
+  "เพชรบุรี": ["Phetchaburi",{"เมืองเพชรบุรี":"Mueang Phetchaburi","เขาย้อย":"Khao Yoi","หนองหญ้าปล้อง":"Nong Ya Plong","ชะอำ":"Cha-am","ท่ายาง":"Tha Yang","บ้านลาด":"Ban Lat","บ้านแหลม":"Ban Laem","แก่งกระจาน":"Kaeng Krachan"}],
+  "ประจวบคีรีขันธ์": ["Prachuap Khiri Khan",{"เมืองประจวบคีรีขันธ์":"Mueang Prachuap Khiri Khan","กุยบุรี":"Kui Buri","ทับสะแก":"Thap Sakae","บางสะพาน":"Bang Saphan","บางสะพานน้อย":"Bang Saphan Noi","ปราณบุรี":"Pran Buri","หัวหิน":"Hua Hin","สามร้อยยอด":"Sam Roi Yot"}],
+  "นครศรีธรรมราช": ["Nakhon Si Thammarat",{"เมืองนครศรีธรรมราช":"Mueang Nakhon Si Thammarat","พรหมคีรี":"Phrom Khiri","ลานสกา":"Lan Saka","ฉวาง":"Chawang","พิปูน":"Phipun","เชียรใหญ่":"Chian Yai","ชะอวด":"Cha-uat","ท่าศาลา":"Tha Sala","ทุ่งสง":"Thung Song","นาบอน":"Na Bon","ทุ่งใหญ่":"Thung Yai","ปากพนัง":"Pak Phanang","ร่อนพิบูลย์":"Ron Phibun","สิชล":"Sichon","ขนอม":"Khanom","หัวไทร":"Hua Sai","บางขัน":"Bang Khan","ถ้ำพรรณรา":"Tham Phannara","จุฬาภรณ์":"Chulabhorn","พระพรหม":"Phra Phrom","นบพิตำ":"Nopphitam","ช้างกลาง":"Chang Klang","เฉลิมพระเกียรติ":"Chaloem Phra Kiat"}],
+  "กระบี่": ["Krabi",{"เมืองกระบี่":"Mueang Krabi","เขาพนม":"Khao Phanom","เกาะลันตา":"Ko Lanta","คลองท่อม":"Khlong Thom","อ่าวลึก":"Ao Luek","ปลายพระยา":"Plai Phraya","ลำทับ":"Lam Thap","เหนือคลอง":"Nuea Khlong"}],
+  "พังงา": ["Phang Nga",{"เมืองพังงา":"Mueang Phang-nga","เกาะยาว":"Ko Yao","กะปง":"Kapong","ตะกั่วทุ่ง":"Takua Thung","ตะกั่วป่า":"Takua Pa","คุระบุรี":"Khura Buri","ทับปุด":"Thap Put","ท้ายเหมือง":"Thai Mueang"}],
+  "ภูเก็ต": ["Phuket",{"เมืองภูเก็ต":"Mueang Phuket","กะทู้":"Kathu","ถลาง":"Thalang"}],
+  "สุราษฎร์ธานี": ["Surat Thani",{"เมืองสุราษฎร์ธานี":"Mueang Surat Thani","กาญจนดิษฐ์":"Kanchanadit","ดอนสัก":"Don Sak","เกาะสมุย":"Ko Samui","เกาะพะงัน":"Ko Pha-ngan","ไชยา":"Chaiya","ท่าชนะ":"Tha Chana","คีรีรัฐนิคม":"Khiri Rat Nikhom","บ้านตาขุน":"Ban Ta Khun","พนม":"Phanom","ท่าฉาง":"Tha Chang","บ้านนาสาร":"Ban Na San","บ้านนาเดิม":"Ban Na Doem","เคียนซา":"Khian Sa","เวียงสระ":"Wiang Sa","พระแสง":"Phrasaeng","พุนพิน":"Phunphin","ชัยบุรี":"Chai Buri","วิภาวดี":"Vibhavadi"}],
+  "ระนอง": ["Ranong",{"เมืองระนอง":"Mueang Ranong","ละอุ่น":"La-un","กะเปอร์":"Kapoe","กระบุรี":"Kra Buri","สุขสำราญ":"Suk Samran"}],
+  "ชุมพร": ["Chumphon",{"เมืองชุมพร":"Mueang Chumphon","ท่าแซะ":"Tha Sae","ปะทิว":"Pathio","หลังสวน":"Lang Suan","ละแม":"Lamae","พะโต๊ะ":"Phato","สวี":"Sawi","ทุ่งตะโก":"Thung Tako"}],
+  "สงขลา": ["Songkhla",{"เมืองสงขลา":"Mueang Songkhla","สทิงพระ":"Sathing Phra","จะนะ":"Chana","นาทวี":"Na Thawi","เทพา":"Thepha","สะบ้าย้อย":"Saba Yoi","ระโนด":"Ranot","กระแสสินธุ์":"Krasae Sin","รัตภูมิ":"Rattaphum","สะเดา":"Sadao","หาดใหญ่":"Hat Yai","นาหม่อม":"Na Mom","ควนเนียง":"Khuan Niang","บางกล่ำ":"Bang Klam","สิงหนคร":"Singhanakhon","คลองหอยโข่ง":"Khlong Hoi Khong"}],
+  "สตูล": ["Satun",{"เมืองสตูล":"Mueang Satun","ควนโดน":"Khuan Don","ควนกาหลง":"Khuan Kalong","ท่าแพ":"Tha Phae","ละงู":"La-ngu","ทุ่งหว้า":"Thung Wa","มะนัง":"Manang"}],
+  "ตรัง": ["Trang",{"เมืองตรัง":"Mueang Trang","กันตัง":"Kantang","ย่านตาขาว":"Yan Ta Khao","ปะเหลียน":"Palian","สิเกา":"Sikao","ห้วยยอด":"Huai Yot","วังวิเศษ":"Wang Wiset","นาโยง":"Na Yong","รัษฎา":"Ratsada","หาดสำราญ":"Hat Samran"}],
+  "พัทลุง": ["Phatthalung",{"เมืองพัทลุง":"Mueang Phatthalung","กงหรา":"Kong Ra","เขาชัยสน":"Khao Chaison","ตะโหมด":"Tamot","ควนขนุน":"Khuan Khanun","ปากพะยูน":"Pak Phayun","ศรีบรรพต":"Si Banphot","ป่าบอน":"Pa Bon","บางแก้ว":"Bang Kaeo","ป่าพะยอม":"Pa Phayom","ศรีนครินทร์":"Srinagarindra"}],
+  "ปัตตานี": ["Pattani",{"เมืองปัตตานี":"Mueang Pattani","โคกโพธิ์":"Khok Pho","หนองจิก":"Nong Chik","ปะนาเระ":"Panare","มายอ":"Mayo","ทุ่งยางแดง":"Thung Yang Daeng","สายบุรี":"Sai Buri","ไม้แก่น":"Mai Kaen","ยะหริ่ง":"Yaring","ยะรัง":"Yarang","กะพ้อ":"Kapho","แม่ลาน":"Mae Lan"}],
+  "ยะลา": ["Yala",{"เมืองยะลา":"Mueang Yala","เบตง":"Betong","บันนังสตา":"Bannang Sata","ธารโต":"Than To","ยะหา":"Yaha","รามัน":"Raman","กาบัง":"Kabang","กรงปินัง":"Krong Pinang"}],
+  "นราธิวาส": ["Narathiwat",{"เมืองนราธิวาส":"Mueang Narathiwat","ตากใบ":"Tak Bai","บาเจาะ":"Bacho","ยี่งอ":"Yi-ngo","ระแงะ":"Ra-ngae","รือเสาะ":"Rueso","ศรีสาคร":"Si Sakhon","แว้ง":"Waeng","สุคิริน":"Sukhirin","สุไหงโก-ลก":"Su-ngai Kolok","สุไหงปาดี":"Su-ngai Padi","จะแนะ":"Chanae","เจาะไอร้อง":"Cho-airong"}],
+  "บึงกาฬ": ["Bueng Kan",{"เมืองบึงกาฬ":"Mueang Bueng Kan","พรเจริญ":"Phon Charoen","โซ่พิสัย":"So Phisai","เซกา":"Seka","ปากคาด":"Pak Khat","บึงโขงหลง":"Bueng Khong Long","ศรีวิไล":"Si Wilai","บุ่งคล้า":"Bung Khla"}],
+};
+const bareName = s => (s || '').trim().replace(/^(กิ่งอำเภอ|อำเภอ|เขต|จังหวัด)\s*/, '');
+const provEn = p => (PLACE_EN[bareName(p)] || [])[0] || p;
+const distEn = (p, d) => {
+  const list = (PLACE_EN[bareName(p)] || [])[1] || {}, k = bareName(d);
+  return list[k] || (k === 'เมือง' && list['เมือง' + bareName(p)]) || d;
+};
+const provName = p => T(p, provEn(p));
+const distName = r => T(r.district, distEn(r.province, r.district));
+// words may be Thai or English; hyphens are optional ("Su-ngai" or "Sungai")
+const nameHas = (names, q) => {
+  const hay = names.join(' ').toLowerCase(), all = hay + ' ' + hay.replace(/-/g, '');
+  return q.split(' ').every(w => all.includes(w));
+};
+const placeMatches = (r, q) => !q || nameHas([r.province, r.district, provEn(r.province), distEn(r.province, r.district)], q);
 
 /* ---------- FFR table: every district at risk, 12 / 24 / 36 hours side by side ---------- */
 const LEVEL_RANK = { red: 3, orange: 2, yellow: 1 };
 const plural = (n, word) => n === 1 ? word : word + 's';
+const LIST_MAX = 10;                        // districts listed beside the map
 let ffrView = 'map';
 let tvSort = { key: 'risk', dir: -1 };       // default: highest risk first
 
@@ -1560,6 +1722,30 @@ function setFFRView(v) {
     const b = document.getElementById(id);
     b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
   }
+  // right side: in table view the district list would repeat the table, so only the counts stay
+  document.getElementById('ffr-list').hidden = v !== 'map';
+  document.getElementById('ffr-sum-one').hidden = v !== 'map';
+  document.getElementById('ffr-sum-all').hidden = v !== 'table';
+  document.querySelector('#ffr .product-layout').classList.toggle('table-view', v === 'table');
+  setFFRTitles();
+}
+
+// from the short list to the full table, highest risk in the same period first
+function viewAllDistricts() {
+  tvSort = { key: String(ffrHours), dir: -1 };
+  setFFRView('table'); renderFFR();
+  const box = document.querySelector('.tv-scroll');
+  box.scrollTop = 0; box.focus({ preventScroll: true });
+  document.querySelector('#ffr .product-layout > section').scrollIntoView({ block: 'nearest' });
+}
+
+function setFFRTitles() {
+  const h = ffrHours, map = ffrView === 'map';
+  setText('ffr-title', map ? T(`ความเสี่ยงน้ำท่วมฉับพลัน ${h} ชั่วโมงข้างหน้า`, `Flash flood risk, next ${h} hours`)
+                           : T('ความเสี่ยงน้ำท่วมฉับพลันรายอำเภอ ทุกช่วงเวลา', 'Flash flood risk by district, all periods'));
+  setText('ffr-sum-title', map ? T(`สรุปความเสี่ยง ${h} ชั่วโมงข้างหน้า`, `Risk summary, next ${h} hours`)
+                               : T('สรุปความเสี่ยงทุกช่วงเวลา', 'Risk summary, all periods'));
+  setText('ffr-list-title', T(`อำเภอที่มีความเสี่ยงใน ${h} ชั่วโมงข้างหน้า`, `Districts at risk, next ${h} hours`));
 }
 
 // one row per district, with its level in each forecast period of the chosen issue time
@@ -1595,11 +1781,11 @@ function renderFFRTable(q) {
   const all = ffrTableRows();
   const rows = all.filter(r => placeMatches(r, q));
   const { key, dir } = tvSort;
-  const val = r => key === 'province' || key === 'district' ? r[key]
+  const val = r => key === 'province' ? provName(r.province) : key === 'district' ? distName(r)
     : key === 'risk' ? rowRank(r) : (LEVEL_RANK[(r.lv[key] || {}).level] || 0);
   rows.sort((a, b) => {
     const A = val(a), B = val(b);
-    const c = typeof A === 'string' ? A.localeCompare(B, 'th') : A - B;
+    const c = typeof A === 'string' ? A.localeCompare(B, LANG) : A - B;
     return c * dir || rowRank(b) - rowRank(a) || a.province.localeCompare(b.province, 'th') || a.district.localeCompare(b.district, 'th');
   });
 
@@ -1623,8 +1809,8 @@ function renderFFRTable(q) {
   }
   body.replaceChildren(...rows.map(r => {
     const tr = document.createElement('tr');
-    const p = document.createElement('td'); p.textContent = r.province;
-    const d = document.createElement('td'); d.textContent = r.district;
+    const p = document.createElement('td'); p.textContent = provName(r.province);
+    const d = document.createElement('td'); d.textContent = distName(r);
     tr.append(p, d, levelCell(r.lv[12]), levelCell(r.lv[24]), levelCell(r.lv[36]));
     return tr;
   }));
@@ -1637,7 +1823,7 @@ function downloadFFRTable() {
                              : ['จังหวัด', 'อำเภอ', 'ความเสี่ยง_12ชม', 'ความเสี่ยง_24ชม', 'ความเสี่ยง_36ชม'];
   const cell = x => x ? T(x.risk, RISK_EN[x.level] || x.risk) : '';
   const esc = v => /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v;
-  const csv = [head, ...rows.map(r => [r.province, r.district, cell(r.lv[12]), cell(r.lv[24]), cell(r.lv[36])])]
+  const csv = [head, ...rows.map(r => [provName(r.province), distName(r), cell(r.lv[12]), cell(r.lv[24]), cell(r.lv[36])])]
     .map(line => line.map(esc).join(',')).join('\r\n');
   const stamp = (ffrTime || '').slice(0, 16).replace(/[-:T]/g, '');
   saveText(`ffr_districts_all_periods_${stamp}.csv`, '\ufeff' + csv, document.getElementById('tv-csv'));
@@ -1666,7 +1852,7 @@ function renderFFR() {
     image: x.image, label: T(`${x.hours} ชม. ข้างหน้า`, `next ${x.hours} h`), active: x.hours === hours,
     pick: () => { ffrHours = x.hours; renderFFR(); },
   })));
-  setText('ffr-title', T(`ความเสี่ยงน้ำท่วมฉับพลัน ${hours} ชั่วโมงข้างหน้า`, `Flash flood risk, next ${hours} hours`));
+  setFFRTitles();
   setText('ffr-issued', f ? thDate(f.time) : '--');
   showImage('ffr-map', f && f.image, T(`แผนที่ FFR ${hours} ชั่วโมง`, `FFR map, ${hours} hours`), f ? T(`FFR ${hours} ชั่วโมง · ออกประกาศ ${thDate(f.time)}`, `FFR ${hours} hours · issued ${thDate(f.time)}`) : '');
 
@@ -1674,6 +1860,19 @@ function renderFFR() {
   setText('ffr-red', counts.red ?? '--');
   setText('ffr-orange', counts.orange ?? '--');
   setText('ffr-yellow', counts.yellow ?? '--');
+  for (const k of ['red', 'orange', 'yellow']) {
+    const n = document.getElementById('ffr-' + k), box = n.parentElement;
+    n.classList.toggle('none', !counts[k]);
+    if (box.classList.contains('lvl')) box.classList.toggle('nodata', counts[k] == null);
+  }
+  document.getElementById('ffr-sum-body').replaceChildren(...[12, 24, 36].map(h => {
+    const c = (all.find(x => x.time === ffrTime && x.hours === h) || {}).counts || {};
+    const tr = document.createElement('tr');
+    for (const v of [T(`${h} ชม.`, `${h} h`), c.red ?? '--', c.orange ?? '--', c.yellow ?? '--']) {
+      const td = document.createElement('td'); td.textContent = v; if (v === 0 || v === '--') td.className = 'none'; tr.append(td);
+    }
+    return tr;
+  }));
 
   setFile('ffr-csv', f && f.csv);
 
@@ -1681,6 +1880,17 @@ function renderFFR() {
   renderFFRTable(q);
   const rows = ((f && f.districts) || []).filter(r => placeMatches(r, q));
   const tbody = document.getElementById('ffr-table');
+  // the list stops at LIST_MAX (highest risk first); the note says what is not shown
+  const rest = rows.slice(LIST_MAX);
+  document.getElementById('ffr-more').hidden = !rest.length;
+  if (rest.length) {
+    const note = document.getElementById('ffr-more-note');
+    const high = rest.filter(r => r.level === 'red').length, med = rest.filter(r => r.level === 'orange').length;
+    note.textContent = T(`แสดง ${LIST_MAX} จาก ${rows.length} อำเภอ`, `Showing ${LIST_MAX} of ${rows.length}`);
+    if (high || med) note.append(' · ', el('b', '', high
+      ? T(`ยังมีความเสี่ยงสูงอีก ${high} อำเภอ`, `${high} more at high risk`)
+      : T(`ยังมีความเสี่ยงปานกลางอีก ${med} อำเภอ`, `${med} more at medium risk`)));
+  }
   if (!rows.length) {
     const tr = document.createElement('tr'); tr.className = 'empty-row';
     const td = document.createElement('td'); td.colSpan = 3;
@@ -1688,10 +1898,10 @@ function renderFFR() {
     tr.append(td); tbody.replaceChildren(tr);
     return;
   }
-  tbody.replaceChildren(...rows.map((r, i) => {
+  tbody.replaceChildren(...rows.slice(0, LIST_MAX).map((r, i) => {
     const tr = document.createElement('tr');
     const rank = document.createElement('td'); rank.className = 'rank'; rank.textContent = i + 1;
-    const name = document.createElement('td'); name.textContent = T(`อ.${r.district} จ.${r.province}`, `${r.district}, ${r.province}`);
+    const name = document.createElement('td'); name.textContent = T(`อ.${r.district} จ.${r.province}`, `${distName(r)}, ${provName(r.province)}`);
     const lvl = document.createElement('td');
     const tag = document.createElement('span'); tag.className = 'risk-label r-' + r.level; tag.textContent = T(r.risk, RISK_EN[r.level] || r.risk);
     lvl.append(tag); tr.append(rank, name, lvl);
@@ -1887,7 +2097,7 @@ function renderWL() {
 
 /* ---------- area search (top bar) ----------
    One box for the whole site: districts at risk (FFR, all three periods)
-   and water level stations. District names exist in Thai only.        */
+   and water level stations. Names can be typed in Thai or English.   */
 function toggleSearch(open) {
   const panel = document.getElementById('search-panel');
   const btn = document.getElementById('search-open');
@@ -1940,15 +2150,15 @@ function renderSearch() {
 
   if (!q) {                                           // empty box: a hint and quick picks
     const provs = new Map();
-    places.forEach(r => provs.set(r.province, r.province));
+    places.forEach(r => provs.set(r.province, provName(r.province)));
     Object.values(STATION_PLACE).forEach(p => provs.set(p[1], T(p[1], p[3])));
     const hint = el('div');
     hint.append(el('p', 'sr-hint', T('ค้นหาจากชื่อจังหวัด อำเภอ ชื่อสถานี หรือรหัสสถานี (เช่น X.119) เพื่อดูระดับความเสี่ยงน้ำท่วมฉับพลันทั้ง 3 ช่วงเวลา และสถานีวัดระดับน้ำในพื้นที่',
-                                       'Search by province, district, station name or code (e.g. X.119) to see flash flood risk for all three periods and the water level stations there. District names are in Thai.')));
+                                       'Search by province, district, station name or code (e.g. X.119) to see flash flood risk for all three periods and the water level stations there.')));
     const chips = el('div', 'sr-chips');
-    for (const [th, label] of provs) {
+    for (const label of provs.values()) {
       const c = el('button', 'sr-chip', label);
-      c.onclick = () => { const i = document.getElementById('gsearch'); i.value = th; renderSearch(); i.focus(); };
+      c.onclick = () => { const i = document.getElementById('gsearch'); i.value = label; renderSearch(); i.focus(); };
       chips.append(c);
     }
     hint.append(chips);
@@ -1963,19 +2173,19 @@ function renderSearch() {
     const h = el('h4'); h.append(Object.assign(el('span', 'ms', 'flood'), { ariaHidden: 'true' }), T('พื้นที่เสี่ยงน้ำท่วมฉับพลัน', 'Flash flood risk areas'));
     const list = el('div', 'sr-list');
     // whole province first, when the words match a province
-    const provHit = [...new Set(hits.map(r => r.province))].filter(p => q.split(' ').every(w => p.toLowerCase().includes(w)));
+    const provHit = [...new Set(hits.map(r => r.province))].filter(p => nameHas([p, provEn(p)], q));
     for (const p of provHit) {
       const n = places.filter(r => r.province === p).length;
       const b = el('button', 'sr-item');
-      const name = el('span', 'sr-name', T(`จ.${p} ทั้งจังหวัด`, `${p} (whole province)`));
+      const name = el('span', 'sr-name', T(`จ.${p} ทั้งจังหวัด`, `${provName(p)} (whole province)`));
       name.append(el('small', '', T(`${n} อำเภอที่มีความเสี่ยง · ดูในตาราง`, `${n} ${plural(n, 'district')} at risk · view in table`)));
       b.append(name, Object.assign(el('span', 'ms', 'arrow_forward'), { ariaHidden: 'true' }));
-      b.onclick = () => goFFR(p);
+      b.onclick = () => goFFR(provName(p));
       list.append(b);
     }
     for (const r of hits.slice(0, 8)) {
       const b = el('button', 'sr-item');
-      b.append(el('span', 'sr-name', T(`อ.${r.district} จ.${r.province}`, `${r.district}, ${r.province}`)));
+      b.append(el('span', 'sr-name', T(`อ.${r.district} จ.${r.province}`, `${distName(r)}, ${provName(r.province)}`)));
       const lv = el('span', 'sr-levels');
       for (const hrs of [12, 24, 36]) {
         lv.append(el('span', 'h', T(`${hrs} ชม.`, `${hrs} h`)));
@@ -1983,7 +2193,7 @@ function renderSearch() {
         lv.append(x ? el('span', 'risk-label r-' + x.level, T(x.risk, RISK_EN[x.level] || x.risk)) : el('span', 'risk-label r-none', '–'));
       }
       b.append(lv);
-      b.onclick = () => goFFR(r.district);
+      b.onclick = () => goFFR(distName(r));
       list.append(b);
     }
     if (hits.length > 8) list.append(el('p', 'sr-hint', T(`และอีก ${hits.length - 8} อำเภอ · เปิดตาราง FFR เพื่อดูทั้งหมด`, `and ${hits.length - 8} more · open the FFR table to see all`)));
@@ -2011,7 +2221,7 @@ function renderSearch() {
   if (!groups.length) {
     groups.push(el('p', 'sr-hint', T(
       'ไม่พบผลลัพธ์ · ในการคาดการณ์ล่าสุดไม่มีอำเภอนี้อยู่ในระดับเสี่ยง และไม่มีสถานีวัดระดับน้ำที่ตรงกับคำค้น',
-      'No results · this area is not at risk in the latest forecast and no water level station matches. District names are searched in Thai.')));
+      'No results · this area is not at risk in the latest forecast and no water level station matches.')));
   }
   box.replaceChildren(...groups);
 }
@@ -2024,6 +2234,25 @@ function renderHome() {
   setText('home-red', c.red ?? '--');
   setText('home-orange', c.orange ?? '--');
   setText('home-yellow', c.yellow ?? '--');
+  const LV = ['red', 'orange', 'yellow'];
+  for (const k of LV) {
+    const box = document.getElementById('home-' + k).parentElement;
+    box.classList.toggle('zero', c[k] === 0);
+    box.classList.toggle('nodata', c[k] == null);
+  }
+  // one line when the 36-hour forecast of the same issue is worse (compare high, then medium, then low)
+  const f36 = f24 && (LIVE.products.ffr || []).find(x => x.hours === 36 && x.time === f24.time);
+  const c36 = (f36 && f36.counts) || null;
+  const diff = c36 && f24.counts ? LV.map(k => c36[k] - c[k]).find(v => v) || 0 : 0;
+  const line = document.getElementById('home-36');
+  line.hidden = !(diff > 0);
+  if (diff > 0) {
+    const names = { red: T('เสี่ยงสูง', 'high'), orange: T('เสี่ยงปานกลาง', 'medium'), yellow: T('เสี่ยงต่ำ', 'low') };
+    const has = LV.filter(k => c36[k]);
+    line.style.setProperty('--c36', `var(--risk-${has[0]})`);
+    line.replaceChildren(el('i'), el('span', '', T('36 ชม. (อำเภอ): ', '36 h (districts): ') + has.map(k => `${names[k]} ${c36[k]}`).join(' · ')),
+      Object.assign(el('span', 'ms', 'arrow_forward'), { ariaHidden: 'true' }));
+  }
   setText('stat-ffr', f24 ? (c.red || 0) + (c.orange || 0) + (c.yellow || 0) : '--');
   setText('sync-time', thDate(LIVE.updated));
   // download page: newest file of each product
